@@ -24,7 +24,7 @@ OUTCOME_STYLE = {
     "ok": "green", "up": "green", "clean": "green", "good": "green", "strong": "green", "dhcp_ok": "green",
     "static_ok": "green", "none": "default", "beyond": "green",
     "fail": "red", "down": "red", "bad": "red", "redirected": "yellow", "tls_error": "red", "skewed": "red",
-    "mismatch": "red", "apipa": "red", "weak": "yellow", "degraded": "yellow", "slow": "yellow",
+    "mismatch": "red", "apipa": "red", "weak": "yellow", "very_weak": "red", "degraded": "yellow", "slow": "yellow",
     "disconnected": "red", "static_suspect": "yellow", "proxy_set": "yellow", "vpn_active": "yellow",
     "inconclusive": "dim", "not_applicable": "dim", "not_wifi": "default", "local": "red", "isp": "yellow",
 }  # fmt: skip

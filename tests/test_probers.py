@@ -378,7 +378,7 @@ def test_macos_prober(monkeypatch, net):
     p = macos.MacProber()
     c = ctx()
     assert p.run("ip_config", c).outcome == "dhcp_ok"
-    assert p.run("wifi_signal", c).outcome == "weak"  # -74 dBm
+    assert p.run("wifi_signal", c).outcome == "weak"  # -74 dBm: marginal, not yet very weak
     assert p.run("link_status", c).outcome == "up"
     assert p.run("proxy_check", c).outcome == "vpn_active"  # utun3 is up
     assert p.run("ping_gateway", c).outcome == "ok"

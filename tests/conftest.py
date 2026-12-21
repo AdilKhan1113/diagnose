@@ -62,3 +62,13 @@ def models(draw: st.DrawFn, max_h: int = 6, max_tests: int = 4) -> tuple[Model, 
         tests[f"t{t}"] = make_test(f"t{t}", [f"o{i}" for i in range(n_o)], rows, cost=cost)
     prior = draw(_dist(n_h))
     return Model(hyps, tests), prior
+
+
+@pytest.fixture(autouse=True)
+def _fresh_lookup_memory():
+    """netguard remembers recent lookups for a few seconds; tests must not see each other's."""
+    from diagnose.probes import netguard
+
+    netguard._recent.clear()
+    yield
+    netguard._recent.clear()

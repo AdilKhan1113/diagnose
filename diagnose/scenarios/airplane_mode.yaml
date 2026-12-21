@@ -1,0 +1,18 @@
+id: airplane_mode
+title: Laptop back from a flight
+story: >
+  Someone opens their laptop at the office after travelling. Everyone else's Wi-Fi works; theirs shows no
+  networks at all.
+truth: wifi_disconnected
+# Wi-Fi joined to nothing plus no cable link is genuinely ambiguous: is the problem the Wi-Fi, or a cable
+# the machine normally uses? Diagnose stops short of 90% and says what to check. That is the point of this demo.
+expect_confident: false
+os: windows
+platform: {os: Windows 11 Pro 23H2, hostname: SALES-LT-07, adapter: Wi-Fi (Intel AX211)}
+results:
+  link_status: {outcome: down, summary: "No physical or Wi-Fi adapter has a link"}
+  wifi_signal:
+    outcome: disconnected
+    summary: "Wi-Fi adapter present but not connected to a network (radio: software off)"
+    raw: {interface: Wi-Fi, connected: false, radio: "Hardware On, Software Off"}
+  ip_config: {outcome: none, summary: "No IPv4 address on Wi-Fi"}

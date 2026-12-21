@@ -75,6 +75,12 @@ def run(
     pace: Annotated[
         float, typer.Option(min=0.0, help="Demo only: fraction of real durations to wait.")
     ] = 0.5,
+    run_all: Annotated[
+        bool, typer.Option(hidden=True, help="Run every test (the fixed-checklist baseline used by the lab).")
+    ] = False,
+    learned: Annotated[
+        bool, typer.Option(help="Start from priors learned from this computer's confirmed diagnoses.")
+    ] = True,
 ) -> None:
     """Diagnose this machine's internet connection. Observes only: nothing is changed."""
     from diagnose.cli_view import LiveView, verdict_panel
@@ -103,12 +109,29 @@ def run(
         target = typer.prompt(
             "Is there a specific site that isn't working? (blank to skip)", default="", show_default=False
         )
+    from diagnose.priors_store import PriorStore
+
+    store = PriorStore()
+    priors = None
+    if learned and not demo and not run_all and store.total:
+        priors = store.priors(kb.priors)
+        if not json_out:
+            console.print(
+                f"[dim]Starting from priors learned from {store.total} confirmed diagnoses on this computer.[/]"
+            )
     try:
         session = Session(
             kb,
             prober,
             target=target or None,
-            config=PolicyConfig(threshold=threshold, budget_s=budget, lam=lam, allow_opt_in=allow_slow),
+            priors=priors,
+            config=(
+                PolicyConfig(
+                    threshold=1.0, min_ig=0.0, budget_s=max(budget, 900.0), lam=lam, allow_opt_in=allow_slow
+                )
+                if run_all
+                else PolicyConfig(threshold=threshold, budget_s=budget, lam=lam, allow_opt_in=allow_slow)
+            ),
         )
     except ValueError as exc:
         err.print(f"[red]{exc}[/]")
@@ -146,6 +169,15 @@ def run(
         fmt = _format_for(report, report_format)
         report.write_text(render(doc, fmt), encoding="utf-8")  # type: ignore[arg-type]
         (err if json_out else console).print(f"Report written to [bold]{report}[/]")
+    if interactive and result.verdict.confident:
+        answer = typer.prompt(
+            "Once you've tried the fix: did it work? (y = remember this cause for next time, Enter to skip)",
+            default="",
+            show_default=False,
+        )
+        if answer.strip().lower() in ("y", "yes"):
+            store.confirm(result.verdict.hypothesis, kb.priors)
+            console.print("[dim]Remembered locally. Future diagnoses on this computer will start from it.[/]")
 
 
 @app.command("report")
@@ -240,6 +272,41 @@ def simulate(
     if write:
         chart = write_results(kb, result, out)
         console.print(f"Wrote [bold]{out}[/] and [bold]{chart}[/]")
+
+
+@app.command()
+def learn(
+    confirm: Annotated[
+        str | None, typer.Option(help="Record a confirmed cause by id, e.g. gateway_down.")
+    ] = None,
+    reset: Annotated[bool, typer.Option(help="Forget everything learned on this computer.")] = False,
+) -> None:
+    """Show or edit the priors learned from confirmed diagnoses (stored only on this computer)."""
+    from diagnose.priors_store import PriorStore
+
+    kb = load_knowledge()
+    store = PriorStore()
+    if reset:
+        store.reset()
+        console.print("Learned priors cleared.")
+        return
+    if confirm:
+        try:
+            store.confirm(confirm, kb.priors)
+        except ValueError:
+            err.print(f"[red]Unknown cause {confirm!r}.[/] Known: {', '.join(kb.hypothesis_ids)}")
+            raise typer.Exit(2) from None
+    learned = store.priors(kb.priors)
+    table = Table(title=f"{store.total} confirmed diagnoses · {store.path}")
+    table.add_column("Cause")
+    table.add_column("Confirmed", justify="right")
+    table.add_column("Default prior", justify="right")
+    table.add_column("Learned prior", justify="right")
+    for h in kb.hypotheses:
+        table.add_row(
+            h.name, str(store.counts.get(h.id, 0)), f"{kb.priors[h.id]:.1%}", f"{learned[h.id]:.1%}"
+        )
+    console.print(table)
 
 
 @app.command("capture-fixtures")

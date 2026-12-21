@@ -70,7 +70,9 @@ score(t) = IG(t) / cost(t)^λ
 
 With λ = 1 (the default) the score is bits per second. λ = 0 ignores cost and picks the single most informative test. Values between 0 and 1 trade the two off. `cost` is the expected duration in seconds from `tests.yaml`.
 
-The next test is the allowed test with the highest score. A test is allowed if it hasn't run yet, its prerequisites hold (`target_site` needs a named site), it isn't opt-in or the user allowed slow tests, and its cost fits in the remaining time budget. Ties are broken by IG and then by file order, so runs are reproducible.
+The next test is the allowed test with the highest score, among those whose IG is at least 0.05 bits. A test below that isn't worth running, however cheap it is. A test is allowed if it hasn't run yet, its prerequisites hold (`target_site` needs a named site), it isn't opt-in or the user allowed slow tests, and its cost fits in the remaining time budget. Ties are broken by IG and then by file order, so runs are reproducible.
+
+(An earlier version applied the 0.05-bit cut-off only to the best-scoring test. When a cheap test was nearly useless, it stopped even though a slower test was still informative. The weak-Wi-Fi demo exposed this; see DECISIONS.md.)
 
 ## 5. The stopping rule
 
@@ -107,6 +109,10 @@ Test results are treated as independent *given the cause*. Under that assumption
 - `ip_config` and `subnet_sanity` read the same adapter settings. `ip_config` deliberately leaves "gateway outside subnet" to `subnet_sanity` to keep the overlap small.
 
 The effect of these violations is overconfidence on clusters of correlated failures. The Fault Lab is where this shows up honestly, because its results are not generated from the model.
+
+### One table per operating system
+
+Some likelihoods depend on the OS. When DHCP fails, Windows and macOS self-assign a 169.254.x.x address, while most Linux systems are left with none. Linux also refuses a default route to a gateway outside the subnet, and Windows accepts it. `tests.yaml` can override individual rows per OS (`os_likelihoods`), and a session uses its own OS's table. The simulator samples an OS for each case (70% Windows, 20% macOS, 10% Linux) and draws outcomes from that OS's table. The Fault Lab found the need for this; see DECISIONS.md.
 
 ### Fixed costs
 

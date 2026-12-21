@@ -9,43 +9,43 @@
 <text x="190" y="50" font-size="12" fill="#666666">Top-1 accuracy</text>
 <line x1="190" y1="60" x2="190" y2="184" stroke="#e5e5e5" stroke-width="1"/>
 <rect x="190" y="71.0" width="4.0" height="16" fill="#257de0"/>
-<rect x="190" y="71.0" width="118.5" height="16" rx="4" fill="#257de0"><title>Diagnose: 82.3%</title></rect>
-<text x="314.5" y="84.0" font-size="11" fill="#191919">82.3%</text>
+<rect x="190" y="71.0" width="121.7" height="16" rx="4" fill="#257de0"><title>Diagnose: 84.5%</title></rect>
+<text x="317.7" y="84.0" font-size="11" fill="#191919">84.5%</text>
 <rect x="190" y="101.0" width="4.0" height="16" fill="#a3a3a3"/>
-<rect x="190" y="101.0" width="119.1" height="16" rx="4" fill="#a3a3a3"><title>Diagnose, λ = 0: 82.7%</title></rect>
-<text x="315.1" y="114.0" font-size="11" fill="#191919">82.7%</text>
+<rect x="190" y="101.0" width="120.9" height="16" rx="4" fill="#a3a3a3"><title>Diagnose, λ = 0: 83.9%</title></rect>
+<text x="316.9" y="114.0" font-size="11" fill="#191919">83.9%</text>
 <rect x="190" y="131.0" width="4.0" height="16" fill="#a3a3a3"/>
-<rect x="190" y="131.0" width="120.3" height="16" rx="4" fill="#a3a3a3"><title>Fixed checklist: 83.6%</title></rect>
-<text x="316.3" y="144.0" font-size="11" fill="#191919">83.6%</text>
+<rect x="190" y="131.0" width="122.6" height="16" rx="4" fill="#a3a3a3"><title>Fixed checklist: 85.1%</title></rect>
+<text x="318.6" y="144.0" font-size="11" fill="#191919">85.1%</text>
 <rect x="190" y="161.0" width="4.0" height="16" fill="#a3a3a3"/>
-<rect x="190" y="161.0" width="86.5" height="16" rx="4" fill="#a3a3a3"><title>Decision tree: 60.1%</title></rect>
-<text x="282.5" y="174.0" font-size="11" fill="#191919">60.1%</text>
+<rect x="190" y="161.0" width="86.7" height="16" rx="4" fill="#a3a3a3"><title>Decision tree: 60.2%</title></rect>
+<text x="282.7" y="174.0" font-size="11" fill="#191919">60.2%</text>
 <text x="426" y="50" font-size="12" fill="#666666">Mean tests run</text>
 <line x1="426" y1="60" x2="426" y2="184" stroke="#e5e5e5" stroke-width="1"/>
 <rect x="426" y="71.0" width="4.0" height="16" fill="#257de0"/>
-<rect x="426" y="71.0" width="66.2" height="16" rx="4" fill="#257de0"><title>Diagnose: 7.0</title></rect>
-<text x="498.2" y="84.0" font-size="11" fill="#191919">7.0</text>
+<rect x="426" y="71.0" width="66.9" height="16" rx="4" fill="#257de0"><title>Diagnose: 7.1</title></rect>
+<text x="498.9" y="84.0" font-size="11" fill="#191919">7.1</text>
 <rect x="426" y="101.0" width="4.0" height="16" fill="#a3a3a3"/>
-<rect x="426" y="101.0" width="54.3" height="16" rx="4" fill="#a3a3a3"><title>Diagnose, λ = 0: 5.8</title></rect>
-<text x="486.3" y="114.0" font-size="11" fill="#191919">5.8</text>
+<rect x="426" y="101.0" width="52.8" height="16" rx="4" fill="#a3a3a3"><title>Diagnose, λ = 0: 5.6</title></rect>
+<text x="484.8" y="114.0" font-size="11" fill="#191919">5.6</text>
 <rect x="426" y="131.0" width="4.0" height="16" fill="#a3a3a3"/>
 <rect x="426" y="131.0" width="125.2" height="16" rx="4" fill="#a3a3a3"><title>Fixed checklist: 13.3</title></rect>
 <text x="557.2" y="144.0" font-size="11" fill="#191919">13.3</text>
 <rect x="426" y="161.0" width="4.0" height="16" fill="#a3a3a3"/>
-<rect x="426" y="161.0" width="49.0" height="16" rx="4" fill="#a3a3a3"><title>Decision tree: 5.2</title></rect>
-<text x="481.0" y="174.0" font-size="11" fill="#191919">5.2</text>
+<rect x="426" y="161.0" width="48.5" height="16" rx="4" fill="#a3a3a3"><title>Decision tree: 5.2</title></rect>
+<text x="480.5" y="174.0" font-size="11" fill="#191919">5.2</text>
 <text x="662" y="50" font-size="12" fill="#666666">Mean seconds</text>
 <line x1="662" y1="60" x2="662" y2="184" stroke="#e5e5e5" stroke-width="1"/>
 <rect x="662" y="71.0" width="4.0" height="16" fill="#257de0"/>
-<rect x="662" y="71.0" width="61.9" height="16" rx="4" fill="#257de0"><title>Diagnose: 9.5 s</title></rect>
-<text x="729.9" y="84.0" font-size="11" fill="#191919">9.5 s</text>
+<rect x="662" y="71.0" width="64.0" height="16" rx="4" fill="#257de0"><title>Diagnose: 9.8 s</title></rect>
+<text x="732.0" y="84.0" font-size="11" fill="#191919">9.8 s</text>
 <rect x="662" y="101.0" width="4.0" height="16" fill="#a3a3a3"/>
-<rect x="662" y="101.0" width="71.2" height="16" rx="4" fill="#a3a3a3"><title>Diagnose, λ = 0: 10.9 s</title></rect>
-<text x="739.2" y="114.0" font-size="11" fill="#191919">10.9 s</text>
+<rect x="662" y="101.0" width="70.3" height="16" rx="4" fill="#a3a3a3"><title>Diagnose, λ = 0: 10.8 s</title></rect>
+<text x="738.3" y="114.0" font-size="11" fill="#191919">10.8 s</text>
 <rect x="662" y="131.0" width="4.0" height="16" fill="#a3a3a3"/>
 <rect x="662" y="131.0" width="125.2" height="16" rx="4" fill="#a3a3a3"><title>Fixed checklist: 19.2 s</title></rect>
 <text x="793.2" y="144.0" font-size="11" fill="#191919">19.2 s</text>
 <rect x="662" y="161.0" width="4.0" height="16" fill="#a3a3a3"/>
-<rect x="662" y="161.0" width="42.2" height="16" rx="4" fill="#a3a3a3"><title>Decision tree: 6.5 s</title></rect>
-<text x="710.2" y="174.0" font-size="11" fill="#191919">6.5 s</text>
+<rect x="662" y="161.0" width="41.6" height="16" rx="4" fill="#a3a3a3"><title>Decision tree: 6.4 s</title></rect>
+<text x="709.6" y="174.0" font-size="11" fill="#191919">6.4 s</text>
 </svg>

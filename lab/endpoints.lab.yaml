@@ -1,0 +1,15 @@
+# Endpoints for the Fault Lab. The lab's "internet" namespace answers for these names and addresses, so no
+# real public host is ever contacted. run_lab.py copies this file to lab/out/endpoints.yaml and adds the
+# path of the lab certificate authority as ca_bundle.
+public_ips: [1.1.1.1, 8.8.8.8]
+public_resolvers: [1.1.1.1, 8.8.8.8]
+dns_names: [secure.lab.test, check.lab.test]
+connectivity_checks:
+  - url: http://check.lab.test/generate_204
+    expect_status: 204
+  - url: http://check.lab.test/connecttest.txt
+    expect_status: 200
+    expect_body: Microsoft Connect Test
+https_urls: [https://secure.lab.test/]
+clock_urls: [http://check.lab.test/generate_204]
+traceroute_target: 1.1.1.1

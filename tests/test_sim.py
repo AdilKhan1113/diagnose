@@ -204,3 +204,11 @@ def test_cli_simulate(tmp_path: Path):
     res = CliRunner().invoke(app, ["simulate", "--cases", "5", "--no-write", "--sweep", "0"])
     assert res.exit_code == 0
     assert CliRunner().invoke(app, ["version"]).output.startswith("diagnose ")
+
+
+def test_cases_sample_an_os_mix(kb):
+    cases = generate_cases(kb, 600, seed=4)
+    counts = {o: sum(c.os == o for c in cases) for o in ("windows", "macos", "linux")}
+    assert counts["windows"] > counts["macos"] > counts["linux"] > 0
+    only_linux = generate_cases(kb, 50, seed=4, os_mix={"linux": 1.0})
+    assert {c.os for c in only_linux} == {"linux"}

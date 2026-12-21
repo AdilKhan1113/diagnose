@@ -1,0 +1,8 @@
+id: site_down
+expected: site_down
+description: The user names shop.lab.test, whose server has stopped answering. Everything else is healthy.
+target: shop.lab.test
+setup: |
+  net iptables -A INPUT -d $SHOP_IP -p tcp -j REJECT --reject-with tcp-reset
+teardown: |
+  net iptables -F INPUT

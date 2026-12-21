@@ -56,6 +56,9 @@ class DiagnosticTest(_Strict):
     requires: list[str] = Field(default_factory=list)
     opt_in: bool = False
     likelihoods: dict[str, dict[str, float]]
+    # Rows that differ by operating system, e.g. what a DHCP failure looks like on Linux (no address) versus
+    # Windows (a self-assigned 169.254.x.x address). Only the rows listed are replaced.
+    os_likelihoods: dict[OsFamily, dict[str, dict[str, float]]] = Field(default_factory=dict)
 
     @field_validator("outcomes")
     @classmethod

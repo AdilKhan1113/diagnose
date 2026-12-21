@@ -24,9 +24,11 @@ from pydantic import ValidationError
 
 from diagnose.engine.model import Model, TestModel
 from diagnose.knowledge.models import (
+    OS_FAMILIES,
     DiagnosticTest,
     HypothesesFile,
     Hypothesis,
+    OsFamily,
     PriorsFile,
     TestsFile,
 )
@@ -76,7 +78,8 @@ class KnowledgeBase:
     hypotheses: tuple[Hypothesis, ...]
     tests: tuple[DiagnosticTest, ...]
     priors: Mapping[str, float]
-    model: Model
+    model: Model  # the population model: likelihoods averaged over operating systems
+    os_models: Mapping[OsFamily, Model]  # the same, with each OS's overrides applied
     floor: float
     source: Path
 
@@ -105,8 +108,11 @@ class KnowledgeBase:
     def applicable_hypotheses(self, facts: Collection[str]) -> tuple[str, ...]:
         return tuple(h.id for h in self.hypotheses if set(h.requires).issubset(facts))
 
-    def session_model(self, facts: Collection[str]) -> Model:
-        return self.model.restrict(self.applicable_hypotheses(facts))
+    def model_for(self, os_family: OsFamily | None) -> Model:
+        return self.os_models.get(os_family, self.model) if os_family else self.model
+
+    def session_model(self, facts: Collection[str], os_family: OsFamily | None = None) -> Model:
+        return self.model_for(os_family).restrict(self.applicable_hypotheses(facts))
 
     def session_priors(
         self, facts: Collection[str], priors: Mapping[str, float] | None = None
@@ -167,7 +173,19 @@ def build_knowledge(
     if len(set(tids)) != len(tids):
         raise KnowledgeError("tests.yaml: duplicate test ids")
 
+    def check_row(where: str, row: Mapping[str, float], outcomes: Sequence[str]) -> list[float]:
+        if set(row) != set(outcomes):
+            raise KnowledgeError(f"{where}: outcomes {sorted(row)} don't match {sorted(outcomes)}")
+        values = [row[o] for o in outcomes]
+        if any(not (0.0 <= v <= 1.0) for v in values):
+            raise KnowledgeError(f"{where}: probabilities must be in [0, 1]")
+        total = math.fsum(values)
+        if abs(total - 1.0) > ROW_TOLERANCE:
+            raise KnowledgeError(f"{where}: row sums to {total:.6f}, not 1")
+        return apply_floor(values, floor)
+
     test_models: dict[str, TestModel] = {}
+    os_tests: dict[OsFamily, dict[str, TestModel]] = {os_name: {} for os_name in OS_FAMILIES}
     for t in tests:
         where = f"tests.yaml: {t.id}"
         unknown = set(t.requires) - KNOWN_FACTS
@@ -180,31 +198,43 @@ def build_knowledge(
             )
         if len(t.outcomes) * floor > 1:
             raise KnowledgeError(f"{where}: too many outcomes for a floor of {floor}")
-        rows = []
-        for hid in ids:
-            row = t.likelihoods[hid]
-            if set(row) != set(t.outcomes):
-                raise KnowledgeError(
-                    f"{where}/{hid}: outcomes {sorted(row)} don't match {sorted(t.outcomes)}"
-                )
-            values = [row[o] for o in t.outcomes]
-            if any(not (0.0 <= v <= 1.0) for v in values):
-                raise KnowledgeError(f"{where}/{hid}: probabilities must be in [0, 1]")
-            total = math.fsum(values)
-            if abs(total - 1.0) > ROW_TOLERANCE:
-                raise KnowledgeError(f"{where}/{hid}: row sums to {total:.6f}, not 1")
-            rows.append(tuple(apply_floor(values, floor)))
-        test_models[t.id] = TestModel(
-            id=t.id,
-            outcomes=tuple(t.outcomes),
-            cost=t.cost,
-            likelihood=tuple(rows),
-            requires=frozenset(t.requires),
-            opt_in=t.opt_in,
-        )
+        rows = [tuple(check_row(f"{where}/{hid}", t.likelihoods[hid], t.outcomes)) for hid in ids]
+
+        def make(rows_: list[tuple[float, ...]], t: DiagnosticTest = t) -> TestModel:
+            return TestModel(
+                id=t.id,
+                outcomes=tuple(t.outcomes),
+                cost=t.cost,
+                likelihood=tuple(rows_),
+                requires=frozenset(t.requires),
+                opt_in=t.opt_in,
+            )
+
+        test_models[t.id] = make(rows)
+        for os_name in OS_FAMILIES:
+            overrides = t.os_likelihoods.get(os_name, {})
+            unknown_h = set(overrides) - set(ids)
+            if unknown_h:
+                raise KnowledgeError(f"{where}: {os_name} overrides unknown hypotheses {sorted(unknown_h)}")
+            os_rows = [
+                tuple(check_row(f"{where}/{os_name}/{hid}", overrides[hid], t.outcomes))
+                if hid in overrides
+                else row
+                for hid, row in zip(ids, rows, strict=True)
+            ]
+            os_tests[os_name][t.id] = make(os_rows)
 
     model = Model(hypotheses=tuple(ids), tests=test_models)
-    return KnowledgeBase(hypotheses=hyps, tests=tests, priors=priors, model=model, floor=floor, source=source)
+    os_models = {os_name: Model(hypotheses=tuple(ids), tests=os_tests[os_name]) for os_name in OS_FAMILIES}
+    return KnowledgeBase(
+        hypotheses=hyps,
+        tests=tests,
+        priors=priors,
+        model=model,
+        os_models=os_models,
+        floor=floor,
+        source=source,
+    )
 
 
 def load_knowledge(directory: Path | None = None, floor: float = DEFAULT_FLOOR) -> KnowledgeBase:

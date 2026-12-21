@@ -214,3 +214,35 @@ def test_floor_properties(values, floor):
         for j in range(len(values)):
             if values[i] > values[j]:
                 assert out[i] >= out[j] - 1e-12
+
+
+# ---- OS-specific rows ---------------------------------------------------------------------------------------
+def test_os_specific_rows(kb):
+    def row(os_family, test, hyp):
+        m = kb.model_for(os_family)
+        return dict(zip(m.tests[test].outcomes, m.tests[test].likelihood[m.index(hyp)], strict=True))
+
+    assert row("windows", "ip_config", "dhcp_failure")["apipa"] > 0.8
+    assert row("linux", "ip_config", "dhcp_failure")["none"] > 0.7
+    # Rows without an override are shared with the population model.
+    assert row("linux", "ping_gateway", "gateway_down") == row(None, "ping_gateway", "gateway_down")
+    assert (
+        kb.session_model(set(), "linux").tests["ip_config"].likelihood
+        != kb.session_model(set()).tests["ip_config"].likelihood
+    )
+
+
+def test_os_override_validation():
+    h, t, p = _raw()
+    t2 = copy.deepcopy(t)
+    t2["tests"][0]["os_likelihoods"] = {"linux": {"nope": {"up": 1.0, "down": 0.0, "inconclusive": 0.0}}}
+    with pytest.raises(KnowledgeError, match="overrides unknown hypotheses"):
+        _build(h, t2, p)
+    t3 = copy.deepcopy(t)
+    t3["tests"][0]["os_likelihoods"] = {"linux": {"no_fault": {"up": 0.5, "down": 0.1, "inconclusive": 0.1}}}
+    with pytest.raises(KnowledgeError, match=r"linux/no_fault: row sums"):
+        _build(h, t3, p)
+    t4 = copy.deepcopy(t)
+    t4["tests"][0]["os_likelihoods"] = {"amiga": {}}
+    with pytest.raises(ValueError):
+        TestsFile.model_validate(t4)

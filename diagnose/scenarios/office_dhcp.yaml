@@ -1,0 +1,14 @@
+id: office_dhcp
+title: New starter's laptop, no address
+story: >
+  A new laptop is plugged into a meeting-room port. The cable is fine (the port works for others in the
+  morning), but by the afternoon nothing new can connect.
+truth: dhcp_failure
+os: windows
+platform: {os: Windows 11 Pro 23H2, hostname: NEW-LT-112, adapter: Ethernet (Realtek USB GbE)}
+results:
+  ip_config:
+    outcome: apipa
+    summary: "Self-assigned address (no DHCP answer): 169.254.71.202/16, no default gateway"
+    raw: {interface: Ethernet, address: 169.254.71.202, prefix: 16, origin: apipa, gateway: null}
+  link_status: {outcome: up, summary: "Link up on Ethernet"}

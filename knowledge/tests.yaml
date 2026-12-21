@@ -27,7 +27,7 @@ tests:
     outcomes: [up, down, inconclusive]
     likelihoods:
       no_fault:          {up: 0.96, down: 0.01, inconclusive: 0.03}  # healthy by definition; slack for probe errors
-      adapter_down:      {up: 0.06, down: 0.88, inconclusive: 0.06}  # defining signature; "up" when a stray virtual adapter is counted
+      adapter_down:      {up: 0.03, down: 0.91, inconclusive: 0.06}  # defining signature; virtual and VPN adapters are excluded, so "up" needs a misread
       wifi_weak:         {up: 0.90, down: 0.06, inconclusive: 0.04}  # still associated, so the link is up; brief drops can show down
       wifi_disconnected: {up: 0.07, down: 0.88, inconclusive: 0.05}  # not associated means no carrier; up only if another adapter has a link
       dhcp_failure:      {up: 0.95, down: 0.02, inconclusive: 0.03}  # DHCP is layer 3; the link itself is fine
@@ -46,27 +46,28 @@ tests:
   - id: wifi_signal
     name: Wi-Fi signal
     description: >
-      Signal strength of the active Wi-Fi connection. strong = RSSI of -70 dBm or better (60%+ on
-      Windows' signal scale), weak = below that; disconnected = a Wi-Fi adapter exists but is not joined to a network;
-      not_wifi = no Wi-Fi adapter, or the active connection is wired.
+      Signal strength of the active Wi-Fi connection: strong = -70 dBm or better (60%+ on Windows' signal
+      scale), weak = -70 to -80 dBm (marginal), very_weak = below -80 dBm (40%; frames get lost);
+      disconnected = a Wi-Fi adapter exists but is not joined to a network; not_wifi = no Wi-Fi adapter, or the
+      active connection is wired.
     cost: 1.0
-    outcomes: [strong, weak, disconnected, not_wifi, inconclusive]
+    outcomes: [strong, weak, very_weak, disconnected, not_wifi, inconclusive]
     likelihoods:
-      no_fault:          {strong: 0.62, weak: 0.06, disconnected: 0.01, not_wifi: 0.26, inconclusive: 0.05}  # population mix: mostly good Wi-Fi, about a quarter wired
-      adapter_down:      {strong: 0.02, weak: 0.02, disconnected: 0.30, not_wifi: 0.56, inconclusive: 0.10}  # a disabled Wi-Fi adapter disappears (not_wifi); radio switched off shows disconnected
-      wifi_weak:         {strong: 0.10, weak: 0.72, disconnected: 0.06, not_wifi: 0.02, inconclusive: 0.10}  # defining; "strong" when the real problem is interference rather than RSSI
-      wifi_disconnected: {strong: 0.02, weak: 0.02, disconnected: 0.84, not_wifi: 0.05, inconclusive: 0.07}  # defining
-      dhcp_failure:      {strong: 0.55, weak: 0.10, disconnected: 0.03, not_wifi: 0.26, inconclusive: 0.06}  # unrelated; slightly more weak because DHCP over a marginal link times out
-      bad_static_config: {strong: 0.50, weak: 0.06, disconnected: 0.01, not_wifi: 0.38, inconclusive: 0.05}  # static addressing is more common on wired desks
-      gateway_down:      {strong: 0.50, weak: 0.07, disconnected: 0.10, not_wifi: 0.27, inconclusive: 0.06}  # a router that lost power also takes its Wi-Fi down
-      upstream_down:     {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
-      dns_failure:       {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
-      dns_misconfigured: {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
-      captive_portal:    {strong: 0.62, weak: 0.14, disconnected: 0.01, not_wifi: 0.18, inconclusive: 0.05}  # portals are mostly on crowded guest Wi-Fi
-      proxy_or_vpn:      {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
-      congestion:        {strong: 0.55, weak: 0.12, disconnected: 0.01, not_wifi: 0.27, inconclusive: 0.05}  # busy shared Wi-Fi is one source of loss
-      clock_skew:        {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
-      site_down:         {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      no_fault:          {strong: 0.62, weak: 0.05, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.26, inconclusive: 0.05}  # population mix: mostly good Wi-Fi, about a quarter wired
+      adapter_down:      {strong: 0.02, weak: 0.01, very_weak: 0.01, disconnected: 0.18, not_wifi: 0.68, inconclusive: 0.10}  # mostly wired desks or disabled adapters (which disappear); an idle Wi-Fi radio beside an unplugged cable shows disconnected
+      wifi_weak:         {strong: 0.10, weak: 0.38, very_weak: 0.36, disconnected: 0.06, not_wifi: 0.02, inconclusive: 0.08}  # defining; "strong" when the real problem is interference rather than RSSI
+      wifi_disconnected: {strong: 0.02, weak: 0.01, very_weak: 0.01, disconnected: 0.84, not_wifi: 0.05, inconclusive: 0.07}  # defining
+      dhcp_failure:      {strong: 0.55, weak: 0.07, very_weak: 0.03, disconnected: 0.03, not_wifi: 0.26, inconclusive: 0.06}  # unrelated; slightly more weak because DHCP over a marginal link times out
+      bad_static_config: {strong: 0.50, weak: 0.05, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.38, inconclusive: 0.05}  # static addressing is more common on wired desks
+      gateway_down:      {strong: 0.50, weak: 0.06, very_weak: 0.01, disconnected: 0.10, not_wifi: 0.27, inconclusive: 0.06}  # a router that lost power also takes its Wi-Fi down
+      upstream_down:     {strong: 0.58, weak: 0.07, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      dns_failure:       {strong: 0.58, weak: 0.07, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      dns_misconfigured: {strong: 0.58, weak: 0.07, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      captive_portal:    {strong: 0.62, weak: 0.12, very_weak: 0.02, disconnected: 0.01, not_wifi: 0.18, inconclusive: 0.05}  # portals are mostly on crowded guest Wi-Fi
+      proxy_or_vpn:      {strong: 0.58, weak: 0.07, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      congestion:        {strong: 0.59, weak: 0.07, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.27, inconclusive: 0.05}  # a busy link or busy airtime doesn't lower the signal level
+      clock_skew:        {strong: 0.58, weak: 0.07, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      site_down:         {strong: 0.58, weak: 0.07, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
 
   # ---------------------------------------------------------------------------------------------------
   - id: ip_config
@@ -82,7 +83,7 @@ tests:
       adapter_down:      {dhcp_ok: 0.04, apipa: 0.06, none: 0.72, static_ok: 0.08, static_suspect: 0.02, inconclusive: 0.08}  # no link, no address (Windows: "Media disconnected"); Linux keeps static addresses on a down link
       wifi_weak:         {dhcp_ok: 0.78, apipa: 0.05, none: 0.04, static_ok: 0.08, static_suspect: 0.01, inconclusive: 0.04}  # DHCP can time out over a marginal link
       wifi_disconnected: {dhcp_ok: 0.03, apipa: 0.06, none: 0.80, static_ok: 0.04, static_suspect: 0.01, inconclusive: 0.06}  # not associated, no lease
-      dhcp_failure:      {dhcp_ok: 0.02, apipa: 0.58, none: 0.33, static_ok: 0.01, static_suspect: 0.02, inconclusive: 0.04}  # defining: APIPA on Windows and macOS, nothing at all on most Linux
+      dhcp_failure:      {dhcp_ok: 0.02, apipa: 0.58, none: 0.34, static_ok: 0.01, static_suspect: 0.01, inconclusive: 0.04}  # defining: APIPA on Windows and macOS, nothing at all on most Linux (see os_likelihoods)
       bad_static_config: {dhcp_ok: 0.03, apipa: 0.05, none: 0.03, static_ok: 0.40, static_suspect: 0.45, inconclusive: 0.04}  # wrong but plausible-looking (wrong gateway in-subnet) or visibly broken; a duplicate address can trigger APIPA on Windows
       gateway_down:      {dhcp_ok: 0.74, apipa: 0.06, none: 0.03, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.04}  # lease still valid; APIPA if it expired while the router was down
       upstream_down:     {dhcp_ok: 0.84, apipa: 0.01, none: 0.01, static_ok: 0.11, static_suspect: 0.01, inconclusive: 0.02}  # LAN addressing unaffected
@@ -93,6 +94,19 @@ tests:
       congestion:        {dhcp_ok: 0.83, apipa: 0.01, none: 0.01, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.02}  # unrelated
       clock_skew:        {dhcp_ok: 0.83, apipa: 0.01, none: 0.01, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.02}  # unrelated
       site_down:         {dhcp_ok: 0.83, apipa: 0.01, none: 0.01, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.02}  # unrelated
+    # What a broken address looks like depends on the operating system (found in the Fault Lab, see DECISIONS.md).
+    os_likelihoods:
+      windows:
+        dhcp_failure:      {dhcp_ok: 0.02, apipa: 0.86, none: 0.06, static_ok: 0.01, static_suspect: 0.01, inconclusive: 0.04}  # Windows always self-assigns 169.254.x.x when DHCP times out
+        adapter_down:      {dhcp_ok: 0.02, apipa: 0.04, none: 0.84, static_ok: 0.02, static_suspect: 0.01, inconclusive: 0.07}  # "Media disconnected": Windows drops the address, even a static one
+        wifi_disconnected: {dhcp_ok: 0.02, apipa: 0.04, none: 0.86, static_ok: 0.01, static_suspect: 0.01, inconclusive: 0.06}  # no association, no address
+        bad_static_config: {dhcp_ok: 0.03, apipa: 0.07, none: 0.03, static_ok: 0.50, static_suspect: 0.33, inconclusive: 0.04}  # Windows accepts an off-subnet gateway, so the config often looks normal; duplicates fall back to APIPA
+      macos:
+        dhcp_failure:      {dhcp_ok: 0.02, apipa: 0.82, none: 0.10, static_ok: 0.01, static_suspect: 0.01, inconclusive: 0.04}  # macOS self-assigns 169.254.x.x as well
+      linux:
+        dhcp_failure:      {dhcp_ok: 0.03, apipa: 0.12, none: 0.79, static_ok: 0.01, static_suspect: 0.01, inconclusive: 0.04}  # no APIPA unless avahi-autoipd or NetworkManager's link-local fallback is set up
+        adapter_down:      {dhcp_ok: 0.05, apipa: 0.02, none: 0.62, static_ok: 0.20, static_suspect: 0.03, inconclusive: 0.08}  # static addresses stay on a down link; leases linger until they expire
+        bad_static_config: {dhcp_ok: 0.02, apipa: 0.01, none: 0.03, static_ok: 0.25, static_suspect: 0.65, inconclusive: 0.04}  # the kernel refuses a gateway outside the subnet, leaving a static address with no default route
 
   # ---------------------------------------------------------------------------------------------------
   - id: subnet_sanity
@@ -109,7 +123,7 @@ tests:
       wifi_weak:         {ok: 0.88, mismatch: 0.01, inconclusive: 0.11}  # fine unless DHCP timed out
       wifi_disconnected: {ok: 0.08, mismatch: 0.02, inconclusive: 0.90}  # nothing to compare
       dhcp_failure:      {ok: 0.04, mismatch: 0.06, inconclusive: 0.90}  # no gateway with APIPA; a stale gateway next to APIPA shows mismatch
-      bad_static_config: {ok: 0.35, mismatch: 0.50, inconclusive: 0.15}  # a wrong mask or gateway usually puts the gateway outside the subnet; a wrong in-subnet gateway passes
+      bad_static_config: {ok: 0.30, mismatch: 0.45, inconclusive: 0.25}  # a wrong mask or gateway usually puts the gateway outside the subnet; with no gateway at all there is nothing to compare
       gateway_down:      {ok: 0.88, mismatch: 0.01, inconclusive: 0.11}  # config still consistent; inconclusive if the lease expired
       upstream_down:     {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
       dns_failure:       {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
@@ -119,6 +133,11 @@ tests:
       congestion:        {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
       clock_skew:        {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
       site_down:         {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
+    os_likelihoods:
+      windows:
+        bad_static_config: {ok: 0.30, mismatch: 0.60, inconclusive: 0.10}  # Windows installs the off-subnet gateway, so the mismatch is visible
+      linux:
+        bad_static_config: {ok: 0.25, mismatch: 0.20, inconclusive: 0.55}  # Linux refuses that route (unless forced on-link), so usually there is no gateway to compare
 
   # ---------------------------------------------------------------------------------------------------
   - id: ping_gateway

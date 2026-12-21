@@ -1,0 +1,7 @@
+id: upstream_down
+expected: upstream_down
+description: The router's WAN link is cut (an ISP or line outage). The gateway answers; nothing beyond it does.
+setup: |
+  ip -n $NS_R link set wan0 down
+teardown: |
+  ip -n $NS_R link set wan0 up

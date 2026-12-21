@@ -137,3 +137,16 @@ def test_flat_test_is_never_chosen(model_prior, n_o):
         if cands.best.ig > 0:
             assert cands.best.test_id != "flat"
         done.append(cands.best.test_id)
+
+
+def test_cheap_but_useless_tests_are_not_chosen_over_informative_ones():
+    """Stop only when NO test is informative; never pick a below-threshold test just because it's cheap."""
+    nearly_flat = make_test("nearly_flat", ["x", "y"], [[0.52, 0.48], [0.5, 0.5], [0.5, 0.5]], cost=0.01)
+    sharp = make_test("sharp", ["x", "y"], SHARP, cost=20.0)
+    m = _model(nearly_flat=nearly_flat, sharp=sharp)
+    b = Belief.uniform(m.hypotheses)
+    cands = rank_candidates(m, b, [], [], PolicyConfig())
+    assert cands.ranked[0].test_id == "nearly_flat"  # best score per second...
+    choice, reason = choose_next(m, b, [], [], PolicyConfig())
+    assert reason is None and choice is not None
+    assert choice.test_id == "sharp"  # ...but its IG is below min_ig, so the informative test runs

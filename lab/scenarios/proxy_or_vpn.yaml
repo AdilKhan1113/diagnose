@@ -1,0 +1,10 @@
+id: proxy_or_vpn
+expected: proxy_or_vpn
+description: A dead HTTP proxy is set in the environment (nothing listens on 192.168.50.1:3128).
+env:
+  HTTP_PROXY: http://192.168.50.1:3128
+  HTTPS_PROXY: http://192.168.50.1:3128
+setup: |
+  true
+teardown: |
+  true

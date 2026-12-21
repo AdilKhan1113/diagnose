@@ -1,0 +1,15 @@
+id: captive_portal
+expected: captive_portal
+description: >
+  A hotel-style portal: the router answers DNS, sends every plain HTTP request to its own login page, and
+  drops everything else heading for the internet until the guest signs in.
+setup: |
+  _start $NS_R portal "$LAB_PY" "$LAB_DIR/services/internet.py" --bind "$ROUTER_LAN:8080:portal"
+  _wait_for_port $NS_R $ROUTER_LAN 8080 tcp
+  rtr iptables -t nat -A PREROUTING -i lan0 -p tcp --dport 80 -j DNAT --to-destination $ROUTER_LAN:8080
+  rtr iptables -A FORWARD -i lan0 -p tcp -j REJECT --reject-with tcp-reset
+  rtr iptables -A FORWARD -i lan0 -j DROP
+teardown: |
+  rtr iptables -t nat -F PREROUTING
+  rtr iptables -F FORWARD
+  _stop portal

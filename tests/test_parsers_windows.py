@@ -180,7 +180,7 @@ def test_netsh_german_weak():
     from diagnose.probes.parsers.types import Adapter
 
     adapters = [Adapter(name="WLAN", kind="wifi", up=True)]
-    assert classify_wifi(adapters, None, w) == "weak"  # 34% ≈ -83 dBm
+    assert classify_wifi(adapters, None, w) == "very_weak"  # 34% ≈ -83 dBm
 
 
 def test_netsh_disconnected_no_interface_and_location_denied():

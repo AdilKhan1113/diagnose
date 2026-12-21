@@ -1,0 +1,16 @@
+id: busy_evening
+title: Everyone streaming at once
+story: >
+  At 8 pm the household's internet becomes painfully slow: two 4K streams, a game download and a cloud
+  backup are all running. Web pages time out now and then.
+truth: congestion
+os: linux
+platform: {os: Fedora 41, hostname: study-desktop, adapter: enp4s0}
+results:
+  loss_latency:
+    outcome: bad
+    summary: "15% loss, average 512 ms, jitter 140 ms"
+    raw: {sent: 20, received: 17, loss_pct: 15.0, avg_ms: 512.0, jitter_ms: 140.0}
+  ping_gateway: {outcome: ok, summary: "3/3 replies from 192.168.0.1, average 3 ms"}
+  wifi_signal: {outcome: not_wifi, summary: "Not using Wi-Fi (wired connection)"}
+  dns_system: {outcome: slow, summary: "www.wikipedia.org resolved slowly (1.9 s)", duration: 1.9}

@@ -1,0 +1,11 @@
+id: dns_failure
+expected: dns_failure
+description: All DNS is blocked at the router, to its own resolver and to every resolver on the internet.
+setup: |
+  for p in udp tcp; do
+    rtr iptables -A INPUT -i lan0 -p $p --dport 53 -j DROP
+    rtr iptables -A FORWARD -i lan0 -p $p --dport 53 -j DROP
+  done
+teardown: |
+  rtr iptables -F INPUT
+  rtr iptables -F FORWARD

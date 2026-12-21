@@ -22,7 +22,14 @@ import httpx
 
 from diagnose.knowledge.models import OsFamily
 from diagnose.probes.base import ProbeContext, ProbeResult, timed
-from diagnose.probes.netguard import Guard, http_client, resolve_direct, resolve_system, tls_error
+from diagnose.probes.netguard import (
+    Guard,
+    http_client,
+    precheck_name,
+    resolve_direct,
+    resolve_system,
+    tls_error,
+)
 from diagnose.probes.parsers import classify as C
 from diagnose.probes.parsers.types import Adapter, DefaultRoute, Hop, PingStats, ProxySettings, WifiInfo
 
@@ -139,12 +146,16 @@ class SystemProber(ABC):
         raw: dict[str, Any] = {}
         if wifi:
             raw = {k: v for k, v in vars(wifi).items() if v is not None}
-        if outcome in ("strong", "weak"):
+        if outcome in ("strong", "weak", "very_weak"):
             assert wifi is not None
             rssi = wifi.rssi_dbm if wifi.rssi_dbm is not None else C.percent_to_dbm(wifi.signal_percent or 0)
             pct = f"{wifi.signal_percent}%, " if wifi.signal_percent is not None else ""
             name = f"'{wifi.ssid}'" if wifi.ssid else "the network"
-            return outcome, raw, f"Connected to {name}, signal {pct}{rssi:.0f} dBm ({outcome})"
+            return (
+                outcome,
+                raw,
+                f"Connected to {name}, signal {pct}{rssi:.0f} dBm ({outcome.replace('_', ' ')})",
+            )
         summaries = {
             "disconnected": "Wi-Fi adapter present but not connected to a network",
             "not_wifi": "Not using Wi-Fi (wired connection, or no Wi-Fi adapter)",
@@ -303,7 +314,7 @@ class SystemProber(ABC):
             for check in ctx.endpoints.connectivity_checks[:2]:
                 entry: dict[str, Any] = {"url": check.url}
                 try:
-                    resp = client.get(guard.check_url(check.url))
+                    resp = _get(client, guard, check.url, ctx)
                 except httpx.HTTPError as exc:
                     entry["error"] = type(exc).__name__
                     results.append(entry)
@@ -334,7 +345,7 @@ class SystemProber(ABC):
         with http_client(ctx.endpoints, ctx.timeout_s) as client:
             for url in ctx.endpoints.https_urls[:2]:
                 try:
-                    resp = client.get(guard.check_url(url))
+                    resp = _get(client, guard, url, ctx)
                 except httpx.HTTPError as exc:
                     reason = tls_error(exc)
                     results.append({"url": url, "error": reason or type(exc).__name__})
@@ -355,7 +366,7 @@ class SystemProber(ABC):
             for url in ctx.endpoints.clock_urls[:2]:
                 t0 = time.time()
                 try:
-                    resp = client.get(guard.check_url(url))
+                    resp = _get(client, guard, url, ctx)
                 except httpx.HTTPError:
                     continue
                 t1 = time.time()
@@ -413,7 +424,7 @@ class SystemProber(ABC):
         with http_client(ctx.endpoints, ctx.timeout_s) as client:
             for u in candidates:
                 try:
-                    resp = client.get(guard.check_url(u))
+                    resp = _get(client, guard, u, ctx)
                 except httpx.HTTPError as exc:
                     reason = tls_error(exc)
                     attempts.append({"url": u, "error": reason or type(exc).__name__})
@@ -437,6 +448,13 @@ class SystemProber(ABC):
             {"attempts": attempts},
             f"{guard.target_host} did not respond: {attempts[-1].get('error')}",
         )
+
+
+def _get(client: httpx.Client, guard: Guard, url: str, ctx: ProbeContext) -> httpx.Response:
+    """GET through the allow-list, resolving the host first with a hard timeout (see precheck_name)."""
+    guard.check_url(url)
+    precheck_name(guard, url, ctx.timeout_s)
+    return client.get(url)
 
 
 def _human(seconds: float) -> str:

@@ -1,0 +1,17 @@
+id: cafe_vpn
+title: Work VPN in a café
+story: >
+  Working from a café, nothing loads in the browser, but the café's Wi-Fi works fine on your phone. The work
+  VPN app says "connecting…".
+truth: proxy_or_vpn
+os: macos
+platform: {os: macOS 15.2 Sequoia, hostname: Dana-MBP, adapter: Wi-Fi (en0)}
+results:
+  proxy_check:
+    outcome: vpn_active
+    summary: "VPN-like adapter active: utun4"
+    raw: {vpn_adapters: [utun4], default_route_via_vpn: true}
+  ping_public_ip: {outcome: ok, summary: "6/6 replies from 1.1.1.1 and 8.8.8.8"}
+  https_check: {outcome: fail, summary: "Could not open a secure connection (timed out)"}
+  captive_check: {outcome: fail, summary: "No response from the connectivity-check servers"}
+  dns_system: {outcome: ok, summary: "www.wikipedia.org resolved in 38 ms"}

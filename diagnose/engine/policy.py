@@ -1,6 +1,7 @@
 """Choosing the next test and deciding when to stop.
 
-Next test: among the tests still allowed, pick the one with the highest IG(t) / cost(t)^λ.
+Next test: among the tests still allowed whose IG is at least min_ig, pick the highest IG(t) / cost(t)^λ.
+(A test below min_ig isn't worth running however cheap it is.)
 A test is allowed when it hasn't run yet, its prerequisites hold, it isn't an opt-in test the user hasn't
 allowed, and its expected cost fits in the remaining time budget.
 
@@ -119,10 +120,9 @@ def stop_reason(
         return StopReason.CONFIDENT
     if elapsed_s >= config.budget_s:
         return StopReason.BUDGET
-    best = candidates.best
-    if best is None:
+    if not candidates.ranked:
         return StopReason.BUDGET if candidates.over_budget else StopReason.NO_INFORMATIVE_TEST
-    if best.ig < config.min_ig:
+    if max(c.ig for c in candidates.ranked) < config.min_ig:
         return StopReason.NO_INFORMATIVE_TEST
     return None
 
@@ -160,8 +160,8 @@ def choose_next(
     reason = stop_reason(belief, cands, elapsed_s, config)
     if reason is not None:
         return None, reason
-    best = cands.best
-    assert best is not None  # stop_reason returns a reason when there is no candidate
+    # Tests below min_ig aren't worth running however cheap they are; choose among the informative ones.
+    best = next(c for c in cands.ranked if c.ig >= config.min_ig)
     test = model.tests[best.test_id]
     return (
         Choice(

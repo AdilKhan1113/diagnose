@@ -40,8 +40,28 @@ One line per decision: what was decided and why. Newest at the bottom of each se
 - (M3) Hostname and SSID redaction matches whole words only, so a host called "PC" doesn't mangle "PCIe".
 - (M3) Ruff's E501 is disabled: `ruff format` enforces line length, and the long literals it can't wrap (URLs, fixture text, CSS) are allowed.
 - (M3) Linux fixtures are real captures where possible. Windows and macOS fixtures are reconstructed from documented formats, and `diagnose capture-fixtures` exists to replace them with real captures (tests/fixtures/README.md).
+- (M4) HTTP probes resolve their host first, with a hard timeout, and reuse a failed lookup for 20 s. httpx's timeouts don't cover the OS resolver, which blocks for 10 s or more per name when DNS is dead. Skipped when a proxy handles the request, because the proxy resolves the name.
+- (M4) The lab client's DHCP script adds the address with `valid_lft` = lease time, so `ip -j addr` marks it `dynamic`, as NetworkManager and systemd-networkd do. That's how the Linux probe tells DHCP from static.
+- (M4) The lab's web servers skip Python `HTTPServer`'s reverse-DNS lookup of their own address. Inside a namespace it stalls for seconds before the socket starts listening.
+- (M4) Each lab scenario gets a fresh topology, so no scenario can leak state into the next.
+- (M4) The checklist baseline in the lab is one extra run of every test on the same broken network, using a hidden `--run-all` flag. The decision tree reads that run's outcomes, so all three strategies see the same evidence.
+- (M4, bug fix) The stopping rule now matches the spec: stop when *no* remaining test has IG ≥ 0.05 bits. Previously it stopped when the best-*scoring* test was below 0.05, even if a slower test was still informative. Tests below 0.05 bits are also never chosen, however cheap they are. Found when the weak-Wi-Fi demo stopped at 89% with `loss_latency` still worth running.
+- (M4) Likelihoods can differ by OS (`os_likelihoods` in tests.yaml). Sessions use their OS's table, and the simulator samples machines as 70% Windows, 20% macOS, 10% Linux. See the likelihood changes below for why.
+- (M5) `wifi_signal` has a `very_weak` outcome (below −80 dBm). −72 dBm is marginal, while −88 dBm is unusable, and lumping them together threw away the evidence that separates weak Wi-Fi from congestion.
+- (M5) Demo scenarios can declare `expect_confident: false`. "Airplane mode" shows Diagnose stopping honestly at 85%, because "Wi-Fi joined to nothing, no cable link" can't say whether the machine normally uses Wi-Fi or a cable. A technician would have to ask.
+- (M5) Demo pacing waits 0.6–1.2 s per test, so the bars can be followed, never the real timeout lengths.
+- (M5) The web UI defaults to demo mode. Live mode runs the same read-only probes as the CLI, and its text says so.
 
 ## Likelihood changes
 
 - (M1, scripted demo session) `dns_direct`: `dns_failure` row `ok` 0.07 → 0.03 and `dns_misconfigured` row `ok` 0.92 → 0.94. `dns_direct` is the only test that separates the two causes, and by definition `dns_failure` means public resolvers fail too. With the softer values, the most typical misconfigured-DNS observations could never pass 89%.
 - (M1) `dns_misconfigured` fix steps gain "restart the router if DNS was already automatic": a hung router DNS proxy, with public DNS still working through NAT, matches this hypothesis's evidence exactly, but the "set DNS to automatic" fix doesn't help in that case.
+- (M4, Fault Lab) OS-specific `ip_config` rows. The lab showed that a DHCP failure on Linux leaves *no* address, while Windows and macOS self-assign 169.254.x.x. The population row (58% APIPA, 34% none) was right on average but wrong for every individual OS. Overrides: Windows 86% APIPA, macOS 82% APIPA, Linux 79% no address. Windows also drops even static addresses on a disconnected adapter, and Linux keeps them.
+- (M4, Fault Lab) OS-specific `bad_static_config` rows. Linux refuses a default route to a gateway outside the subnet, so a wrong static subnet shows "static address, no gateway" (`static_suspect`, subnet `inconclusive`). Windows installs the route, so the mismatch is visible. Before this, the Linux lab case stopped at 55%.
+- (M4, Fault Lab) `ip_config` / `dhcp_failure`: `static_suspect` 0.02 → 0.01. A DHCP failure never produces a manual address; this is only the misread rate.
+- (M4, Fault Lab) `subnet_sanity` / `bad_static_config`: `inconclusive` 0.15 → 0.25 (base). With no gateway configured there is nothing to compare, and that is one of the commonest bad-static cases.
+- (M4) `link_status` / `adapter_down`: `up` 0.06 → 0.03. Virtual and VPN adapters are excluded from the link check, so "up" under this cause needs a misread.
+- (M5, demo scenarios) `wifi_signal` / `adapter_down`: `disconnected` 0.30 → 0.18, `not_wifi` 0.56 → 0.68. Unplugged cables and disabled adapters mostly happen on wired desks with no Wi-Fi in use. An idle Wi-Fi radio beside an unplugged cable is the less common case.
+- (M5, demo scenarios) `wifi_signal` / `congestion`: weak-signal rate 0.12 → 0.07 (back to the population rate). A saturated link or busy airtime doesn't lower RSSI, so a weak reading during congestion is a coincidence.
+- Not changed, on purpose: `P(loss_latency = bad | no_fault)` stays at 0.02, even though the lab's congestion case sat at 88% before the stopping-rule fix. Pushing it to the floor just to clear 90% would make the model overconfident about real users' bad moments. After the fix, Diagnose runs one more informative test and reaches 90% on its own.
+

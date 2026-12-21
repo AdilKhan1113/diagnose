@@ -1,0 +1,9 @@
+id: gateway_down
+expected: gateway_down
+description: >
+  The router's LAN interface stops (a hung router). The switch keeps the client's link up and the client
+  keeps its DHCP lease, but nothing answers at the gateway.
+setup: |
+  ip -n $NS_R link set lan0 down
+teardown: |
+  ip -n $NS_R link set lan0 up

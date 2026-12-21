@@ -1,0 +1,7 @@
+id: no_fault
+expected: no_fault
+description: Healthy network. Every test should pass and Diagnose should find nothing wrong.
+setup: |
+  true
+teardown: |
+  true

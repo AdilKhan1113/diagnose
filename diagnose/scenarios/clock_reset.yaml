@@ -1,0 +1,18 @@
+id: clock_reset
+title: Old PC with a flat clock battery
+story: >
+  An old family PC that had been unplugged for months now shows security warnings on every website, even
+  though email in a desktop app still works.
+truth: clock_skew
+os: windows
+platform: {os: Windows 10 Home 22H2, hostname: FAMILY-OLD, adapter: Ethernet}
+results:
+  https_check:
+    outcome: tls_error
+    summary: "Certificate or TLS error: certificate is not yet valid"
+    raw: {url: "https://www.wikipedia.org/", error: "certificate is not yet valid"}
+  clock_check:
+    outcome: skewed
+    summary: "System clock is 2190.4 days behind real time"
+    raw: {skew_s: -189250560, server_date: "Mon, 21 Dec 2026 09:12:44 GMT"}
+  captive_check: {outcome: clean, summary: "http://connectivitycheck.gstatic.com/generate_204 returned the expected response"}

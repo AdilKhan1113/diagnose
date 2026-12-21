@@ -16,6 +16,8 @@ import socket
 import ssl
 import subprocess
 import sys
+import time
+import urllib.request
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
@@ -131,6 +133,11 @@ def tls_error(exc: BaseException) -> str | None:
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="diagnose-dns")
 
 
+# Recent lookup results, so a dead resolver costs one timeout per name rather than one per HTTP request.
+_recent: dict[str, tuple[float, list[str] | BaseException]] = {}
+RECENT_TTL_S = 20.0
+
+
 def resolve_system(guard: Guard, name: str, timeout: float) -> list[str]:
     """Resolve with the operating system's resolver (getaddrinfo), with a hard timeout."""
     guard.check(name)
@@ -138,8 +145,56 @@ def resolve_system(guard: Guard, name: str, timeout: float) -> list[str]:
     try:
         infos = future.result(timeout=timeout)
     except FutureTimeout as exc:
-        raise TimeoutError(f"lookup of {name} timed out after {timeout:.0f} s") from exc
-    return sorted({str(i[4][0]) for i in infos})
+        err = TimeoutError(f"lookup of {name} timed out after {timeout:.0f} s")
+        _recent[name] = (time.monotonic(), err)
+        raise err from exc
+    except OSError as exc:
+        _recent[name] = (time.monotonic(), exc)
+        raise
+    addrs = sorted({str(i[4][0]) for i in infos})
+    _recent[name] = (time.monotonic(), addrs)
+    return addrs
+
+
+def proxy_for(url: str) -> str | None:
+    """The proxy httpx will use for `url` from the environment (HTTP_PROXY, HTTPS_PROXY, ALL_PROXY)."""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    proxies = urllib.request.getproxies_environment()  # lowercase variables win, as in curl and httpx
+    for entry in (proxies.get("no") or "").split(","):
+        entry = entry.strip().lower().lstrip(".")
+        if entry == "*" or (entry and (host == entry or host.endswith("." + entry))):
+            return None
+    return proxies.get(parts.scheme) or proxies.get("all")
+
+
+def precheck_name(guard: Guard, url: str, timeout: float) -> None:
+    """Before an HTTP request, resolve its host with a hard timeout.
+
+    httpx's timeouts don't cover the OS resolver, which can block for 10 s or more per name when DNS is
+    dead. When a proxy will handle the request, the proxy resolves the name, so there's nothing to check.
+    A failed lookup in the last few seconds is reused instead of waiting for it again.
+    """
+    host = urlsplit(url).hostname or ""
+    if proxy_for(url) or _is_ip(host):
+        return
+    recent = _recent.get(host)
+    if recent and time.monotonic() - recent[0] < RECENT_TTL_S:
+        if isinstance(recent[1], BaseException):
+            raise httpx.ConnectError(f"name lookup failed for {host}: {recent[1]}")
+        return
+    try:
+        resolve_system(guard, host, timeout)
+    except (OSError, TimeoutError) as exc:
+        raise httpx.ConnectError(f"name lookup failed for {host}: {exc}") from exc
+
+
+def _is_ip(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return True
 
 
 def resolve_direct(guard: Guard, name: str, resolver: str, timeout: float) -> list[str]:

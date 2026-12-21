@@ -116,3 +116,24 @@ def test_live_view_and_verdict_render(kb):
     out = console.export_text()
     assert "not sure" in out and "Check by hand" in out
     assert len(bar(0.5, 10).plain) == 10 and len(bar(1.0, 10).plain) == 10 and len(bar(0.0, 10).plain) == 10
+
+
+def test_learn_command_and_learned_priors_in_run(tmp_path: Path, monkeypatch):
+    from diagnose import priors_store
+
+    monkeypatch.setattr(priors_store, "default_path", lambda: tmp_path / "learned.json")
+    res = runner.invoke(app, ["learn", "--confirm", "gateway_down"])
+    assert res.exit_code == 0, res.output
+    assert "1 confirmed diagnoses" in res.output
+    assert runner.invoke(app, ["learn", "--confirm", "nope"]).exit_code == 2
+    assert runner.invoke(app, ["learn"]).exit_code == 0
+    # Live runs start from the learned priors (here with a stub prober, so no network is touched).
+    from diagnose import probes
+    from tests.test_session import _Stub
+
+    monkeypatch.setattr(probes, "get_prober", lambda: _Stub())
+    res = runner.invoke(app, ["run", "--no-input", "--budget", "5"])
+    assert res.exit_code == 0, res.output
+    assert "priors learned from 1 confirmed" in res.output
+    res = runner.invoke(app, ["learn", "--reset"])
+    assert res.exit_code == 0 and not (tmp_path / "learned.json").exists()

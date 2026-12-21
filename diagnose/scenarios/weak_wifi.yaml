@@ -1,0 +1,19 @@
+id: weak_wifi
+title: Weak Wi-Fi in the bedroom
+story: >
+  Video calls freeze and pages load half-way, but only in the back bedroom. In the living room next to the
+  router everything is fine.
+truth: wifi_weak
+os: windows
+platform: {os: Windows 11 Home 23H2, hostname: BEDROOM-PC, adapter: Wi-Fi (Realtek RTL8821CE)}
+results:
+  wifi_signal:
+    outcome: very_weak
+    summary: "Connected to 'Home-2.4', signal 24% (-88 dBm, very weak)"
+    raw: {ssid: Home-2.4, signal_percent: 24, rssi_dbm: -88, channel: 6}
+  loss_latency:
+    outcome: bad
+    summary: "22% loss, average 168 ms, jitter 94 ms"
+    raw: {sent: 20, received: 16, loss_pct: 22.0, avg_ms: 168.0, jitter_ms: 94.0}
+  ping_gateway: {outcome: ok, summary: "2/3 replies from 192.168.1.1, average 41 ms"}
+  dns_system: {outcome: slow, summary: "www.wikipedia.org resolved slowly (2.6 s)", duration: 2.6}

@@ -65,7 +65,7 @@ def make_diagnose(config: PolicyConfig | None = None, endpoints: Endpoints | Non
             id=f"case-{case.index}",
             title="simulated case",
             truth=case.truth,
-            os="linux",
+            os=case.os,
             target=case.target,
             results={t: ScriptedResult(outcome=o) for t, o in case.outcomes.items()},
         )
@@ -85,7 +85,7 @@ def make_diagnose(config: PolicyConfig | None = None, endpoints: Endpoints | Non
 # ---- 2. Fixed checklist -------------------------------------------------------------------------------
 def make_checklist(allow_slow: bool = False) -> Strategy:
     def checklist(kb: KnowledgeBase, case: Case) -> StrategyResult:
-        model = kb.session_model(case.facts)
+        model = kb.session_model(case.facts, case.os)
         prior = kb.session_priors(case.facts)
         belief = Belief.from_mapping(model.hypotheses, prior)
         used = []

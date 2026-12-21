@@ -1,0 +1,9 @@
+id: dns_misconfigured
+expected: dns_misconfigured
+description: >
+  DNS to the configured server (the router) is blocked on port 53, but queries sent straight to a public
+  resolver still work.
+setup: |
+  for p in udp tcp; do cli iptables -A OUTPUT -d $ROUTER_LAN -p $p --dport 53 -j DROP; done
+teardown: |
+  cli iptables -F OUTPUT

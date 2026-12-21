@@ -17,8 +17,11 @@ def test_every_demo_scenario_reaches_its_true_cause(kb, scenario):
     session = Session(kb, FakeProber(scenario, kb), target=scenario.target)
     result = session.run()
     assert result.verdict.hypothesis == scenario.truth
-    assert result.verdict.confident
-    assert result.verdict.stop_reason is StopReason.CONFIDENT
+    assert result.verdict.confident is scenario.expect_confident
+    if scenario.expect_confident:
+        assert result.verdict.stop_reason is StopReason.CONFIDENT
+    else:
+        assert result.verdict.human_checks  # an unsure verdict always says what to check by hand
     assert len(result.steps) <= 8
     assert result.verdict.fixes  # OS-specific fix steps present
 

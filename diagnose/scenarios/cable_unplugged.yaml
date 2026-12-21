@@ -1,0 +1,15 @@
+id: cable_unplugged
+title: Desk PC after the cleaners came
+story: >
+  A desktop PC on a cable connection has no internet on Monday morning. Nothing on it has changed, as far
+  as anyone knows.
+truth: adapter_down
+os: windows
+platform: {os: Windows 10 Pro 22H2, hostname: RECEPTION-01, adapter: Ethernet (Intel I219-V)}
+results:
+  link_status:
+    outcome: down
+    summary: "No physical or Wi-Fi adapter has a link"
+    raw: {physical_up: [], physical_down: [Ethernet]}
+  wifi_signal: {outcome: not_wifi, summary: "Not using Wi-Fi (wired connection, or no Wi-Fi adapter)"}
+  ip_config: {outcome: none, summary: "No IPv4 address on Ethernet (media disconnected)"}

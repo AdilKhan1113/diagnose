@@ -1,0 +1,14 @@
+id: dhcp_failure_apipa
+expected: dhcp_failure
+description: >
+  As dhcp_failure, but the client then self-assigns a link-local 169.254.x.x address, as Windows, macOS
+  and avahi-autoipd do.
+setup: |
+  router_dns_only
+  cli ip -4 addr flush dev eth0
+  cli ip route flush dev eth0
+  : > /etc/netns/$NS_C/resolv.conf
+  client_dhcp || true
+  cli ip addr add 169.254.83.17/16 dev eth0
+teardown: |
+  router_dhcp_stop

@@ -83,6 +83,8 @@ def test_wifi():
     assert C.classify_wifi([WIFI], None, WifiInfo("wlan0", connected=False)) == "disconnected"
     assert C.classify_wifi([WIFI], None, connected) == "strong"
     assert C.classify_wifi([WIFI], None, WifiInfo("wlan0", True, rssi_dbm=-78)) == "weak"
+    assert C.classify_wifi([WIFI], None, WifiInfo("wlan0", True, rssi_dbm=-85)) == "very_weak"
+    assert C.classify_wifi([WIFI], None, WifiInfo("wlan0", True, signal_percent=34)) == "very_weak"  # -83 dBm
     assert C.classify_wifi([WIFI], None, WifiInfo("wlan0", True, signal_percent=60)) == "strong"  # -70 dBm
     assert C.classify_wifi([WIFI], None, WifiInfo("wlan0", True, signal_percent=59)) == "weak"
     assert C.classify_wifi([WIFI], None, WifiInfo("wlan0", True)) == "inconclusive"

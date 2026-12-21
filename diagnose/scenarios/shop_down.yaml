@@ -1,0 +1,16 @@
+id: shop_down
+title: "Is it just me? (one site down)"
+story: >
+  Your online shop's checkout page won't load for anyone in the office. Everything else on the internet
+  seems fine.
+truth: site_down
+os: linux
+target: shop.example.com
+platform: {os: Ubuntu 24.04 LTS, hostname: office-desk-3, adapter: enp3s0}
+results:
+  target_site:
+    outcome: fail
+    summary: "shop.example.com returned a server error (HTTP 503)"
+    raw: {attempts: [{url: "https://shop.example.com/", status: 503}]}
+  https_check: {outcome: ok, summary: "Secure connection to https://www.wikipedia.org/ works (HTTP 200)"}
+  dns_system: {outcome: ok, summary: "www.wikipedia.org resolved in 12 ms"}

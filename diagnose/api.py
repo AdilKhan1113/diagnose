@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import threading
 import uuid
 from collections import OrderedDict
@@ -41,7 +42,17 @@ from diagnose.probes.base import Prober
 from diagnose.probes.fake import FakeProber, list_scenarios, load_scenario
 from diagnose.report import build, render
 
-WEB_DIST = Path(__file__).parent / "web_dist"
+
+def _web_dist() -> Path:
+    """The built UI: $DIAGNOSE_WEB_DIST, else the copy inside the package (wheel), else web/dist (checkout)."""
+    override = os.environ.get("DIAGNOSE_WEB_DIST")
+    if override:
+        return Path(override).resolve()
+    packaged = Path(__file__).parent / "web_dist"
+    return packaged if packaged.is_dir() else Path(__file__).resolve().parents[1] / "web" / "dist"
+
+
+WEB_DIST = _web_dist()
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]", "testserver"}
 MAX_SESSIONS = 20
 
@@ -206,14 +217,15 @@ def create_app(kb: KnowledgeBase | None = None, live_prober: Callable[[], Prober
     async def http_error(_request: Request, exc: HTTPException) -> JSONResponse:
         return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
 
-    if WEB_DIST.is_dir():
+    web_dist = _web_dist()
+    if web_dist.is_dir():
 
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str) -> FileResponse:
-            candidate = (WEB_DIST / path).resolve()
-            if path and candidate.is_file() and WEB_DIST.resolve() in candidate.parents:
+            candidate = (web_dist / path).resolve()
+            if path and candidate.is_file() and web_dist.resolve() in candidate.parents:
                 return FileResponse(candidate)
-            return FileResponse(WEB_DIST / "index.html")
+            return FileResponse(web_dist / "index.html")
 
     else:
 

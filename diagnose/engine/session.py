@@ -165,7 +165,7 @@ class Session:
             normalise_target(self.target)  # raises ValueError for anything that isn't a website address
         self.config = config or PolicyConfig()
         self.facts: frozenset[str] = frozenset({"target_site"} if self.target else ())
-        self.model = kb.session_model(self.facts)
+        self.model = kb.session_model(self.facts, prober.os_family)
         self.prior = kb.session_priors(self.facts, priors)
         self.ctx = ProbeContext(
             endpoints=endpoints or load_endpoints(),

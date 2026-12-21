@@ -155,3 +155,50 @@ def test_tls_error_detection():
     assert tls_error(handshake)
     assert tls_error(httpx.ConnectError("[Errno -2] Name or service not known")) is None
     assert tls_error(httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] nope"))
+
+
+def test_precheck_name_bounds_dead_dns(monkeypatch):
+    import socket as socket_mod
+
+    calls = []
+
+    def slow_fail(name, *a, **k):
+        calls.append(name)
+        raise socket_mod.gaierror(-3, "Temporary failure in name resolution")
+
+    monkeypatch.setattr(socket_mod, "getaddrinfo", slow_fail)
+    for var in (
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "ALL_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "all_proxy",
+        "no_proxy",
+        "NO_PROXY",
+    ):
+        monkeypatch.delenv(var, raising=False)
+    g = Guard(load_endpoints())
+    with pytest.raises(httpx.ConnectError, match="name lookup failed"):
+        netguard.precheck_name(g, "https://www.wikipedia.org/", 1.0)
+    with pytest.raises(httpx.ConnectError):  # remembered: no second wait
+        netguard.precheck_name(g, "https://www.wikipedia.org/", 1.0)
+    assert calls == ["www.wikipedia.org"]
+    netguard.precheck_name(g, "http://1.1.1.1/", 1.0)  # IP literals need no lookup
+    monkeypatch.setenv("HTTPS_PROXY", "http://10.0.0.9:3128")
+    assert netguard.proxy_for("https://example.com/") == "http://10.0.0.9:3128"
+    netguard.precheck_name(g, "https://example.com/", 1.0)  # the proxy resolves, so no local lookup
+    assert calls == ["www.wikipedia.org"]
+    monkeypatch.setenv("NO_PROXY", ".example.com")
+    assert netguard.proxy_for("https://example.com/") is None
+    assert netguard.proxy_for("https://www.example.com/") is None
+    assert netguard.proxy_for("https://notexample.com/") == "http://10.0.0.9:3128"
+
+
+def test_resolve_system_timeout(monkeypatch):
+    import socket as socket_mod
+    import time as time_mod
+
+    monkeypatch.setattr(socket_mod, "getaddrinfo", lambda *a, **k: time_mod.sleep(2))
+    with pytest.raises(TimeoutError):
+        netguard.resolve_system(Guard(load_endpoints()), "example.com", 0.2)

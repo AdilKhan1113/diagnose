@@ -1,0 +1,12 @@
+id: clock_skew
+expected: clock_skew
+description: >
+  The client's clock runs two days behind (libfaketime, inside the Diagnose process only). The lab's HTTPS
+  certificate was issued an hour ago, so it looks "not yet valid", like a freshly renewed certificate.
+wrapper: [faketime, -f, "-2d"]
+env:
+  DONT_FAKE_MONOTONIC: "1"
+setup: |
+  true
+teardown: |
+  true

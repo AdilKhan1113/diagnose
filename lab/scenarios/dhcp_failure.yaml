@@ -1,0 +1,13 @@
+id: dhcp_failure
+expected: dhcp_failure
+description: >
+  The router's DHCP service stops and the client's lease is gone. Linux leaves the adapter with no IPv4
+  address at all (no APIPA without avahi-autoipd).
+setup: |
+  router_dns_only
+  cli ip -4 addr flush dev eth0
+  cli ip route flush dev eth0
+  : > /etc/netns/$NS_C/resolv.conf
+  client_dhcp && { echo "DHCP unexpectedly succeeded" >&2; exit 1; } || true
+teardown: |
+  router_dhcp_stop

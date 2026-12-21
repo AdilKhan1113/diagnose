@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from diagnose.probes.parsers.types import Adapter, Address, DefaultRoute, Hop, PingStats, WifiInfo
 
 STRONG_RSSI_DBM = -70.0  # -70 dBm or better: reliable for normal use (≈ 60% on Windows' scale)
+VERY_WEAK_RSSI_DBM = -80.0  # below -80 dBm (≈ 40%): frames are lost and retried constantly
 LOSS_GOOD_PCT, LOSS_BAD_PCT = 2.0, 10.0
 RTT_GOOD_MS, RTT_BAD_MS = 150.0, 400.0
 JITTER_GOOD_MS = 30.0
@@ -110,7 +111,7 @@ def classify_subnet(address: Address | None, gateway: str | None) -> str:
 def classify_wifi(
     adapters: Sequence[Adapter] | None, route: DefaultRoute | None, wifi: WifiInfo | None
 ) -> str:
-    """strong / weak / disconnected / not_wifi (or inconclusive when Wi-Fi state can't be read)."""
+    """strong / weak / very_weak / disconnected / not_wifi (or inconclusive when Wi-Fi state can't be read)."""
     if adapters is None:
         return "inconclusive"
     wifi_adapters = [a for a in adapters if a.kind == "wifi"]
@@ -130,7 +131,9 @@ def classify_wifi(
         rssi = percent_to_dbm(wifi.signal_percent)
     if rssi is None:
         return "inconclusive"
-    return "strong" if rssi >= STRONG_RSSI_DBM else "weak"
+    if rssi >= STRONG_RSSI_DBM:
+        return "strong"
+    return "weak" if rssi >= VERY_WEAK_RSSI_DBM else "very_weak"
 
 
 # ---- pings ----------------------------------------------------------------------------------------------
