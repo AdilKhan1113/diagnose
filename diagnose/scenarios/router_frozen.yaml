@@ -1,0 +1,27 @@
+id: router_frozen
+title: Frozen home router
+story: >
+  It's evening and the whole family says the internet has stopped. Phones show the Wi-Fi as connected,
+  but nothing loads on any device.
+truth: gateway_down
+os: windows
+platform: {os: Windows 11 Pro 23H2, hostname: FAMILY-PC, adapter: Wi-Fi}
+results:
+  link_status: {outcome: up, summary: "Wi-Fi adapter is up", duration: 0.4}
+  wifi_signal:
+    outcome: strong
+    summary: "Connected to 'Home-5G', signal 91% (-49 dBm)"
+    raw: {ssid: Home-5G, signal_percent: 91, rssi_dbm: -49}
+  ip_config:
+    outcome: dhcp_ok
+    summary: "DHCP address 192.168.1.23/24, gateway 192.168.1.1 (lease still valid)"
+    raw: {address: 192.168.1.23, prefix: 24, origin: Dhcp, gateway: 192.168.1.1}
+  ping_gateway:
+    outcome: fail
+    summary: "0/3 replies from 192.168.1.1 (request timed out)"
+    raw: {host: 192.168.1.1, sent: 3, received: 0}
+    duration: 3.0
+  ping_public_ip:
+    outcome: fail
+    summary: "No replies from 1.1.1.1 or 8.8.8.8"
+    duration: 6.0

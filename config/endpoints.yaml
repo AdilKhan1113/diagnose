@@ -1,0 +1,35 @@
+# The ONLY external endpoints Diagnose ever contacts, besides the user's own default gateway and the
+# one site the user names (if any). Every network request goes through diagnose.probes.netguard, which
+# refuses any destination not listed here. There is no port scanning and nothing else on the LAN is
+# contacted.
+#
+# To use a different list (the Fault Lab does), point DIAGNOSE_ENDPOINTS at another file.
+
+# Two well-known anycast addresses, used for ping and loss/latency tests (no DNS involved).
+public_ips: [1.1.1.1, 8.8.8.8]
+
+# Public resolvers queried directly by dns_direct, bypassing the system's DNS settings.
+public_resolvers: [1.1.1.1, 8.8.8.8]
+
+# Names resolved by the DNS tests. Popular names keep the test fast and realistic.
+dns_names: [www.wikipedia.org, example.com]
+
+# Plain-HTTP connectivity checks with a known, exact answer. Operating systems use these same URLs to
+# detect captive portals, so they are built for exactly this job.
+connectivity_checks:
+  - url: http://connectivitycheck.gstatic.com/generate_204
+    expect_status: 204
+  - url: http://www.msftconnecttest.com/connecttest.txt
+    expect_status: 200
+    expect_body: Microsoft Connect Test
+
+# HTTPS sites used to test that a verified TLS session can be set up.
+https_urls: [https://www.wikipedia.org/, https://example.com/]
+
+# Plain-HTTP URLs whose Date header is used to check the system clock.
+clock_urls:
+  - http://connectivitycheck.gstatic.com/generate_204
+  - http://www.msftconnecttest.com/connecttest.txt
+
+# Destination for the opt-in traceroute test.
+traceroute_target: 1.1.1.1

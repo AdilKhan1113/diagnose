@@ -1,0 +1,19 @@
+id: isp_outage
+title: Internet provider outage
+story: >
+  Working from home, your video call drops. The router's lights look normal from across the room and
+  the laptop still says it's connected to Wi-Fi.
+truth: upstream_down
+os: macos
+platform: {os: macOS 14.6 Sonoma, hostname: Work-MacBook, adapter: Wi-Fi (en0)}
+results:
+  ping_gateway:
+    outcome: ok
+    summary: "3/3 replies from 192.168.0.1, average 2 ms"
+    raw: {host: 192.168.0.1, sent: 3, received: 3, avg_ms: 2.2}
+  ping_public_ip:
+    outcome: fail
+    summary: "No replies from 1.1.1.1 or 8.8.8.8"
+    duration: 6.0
+  dns_system: {outcome: fail, summary: "Lookup of www.wikipedia.org timed out after 5 s", duration: 5.0}
+  captive_check: {outcome: fail, summary: "No response from connectivitycheck.gstatic.com"}

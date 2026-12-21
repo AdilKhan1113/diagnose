@@ -1,0 +1,400 @@
+# Network tests Diagnose can run, and how each cause is expected to make them come out.
+#
+# Every test has:
+#   cost         expected duration in seconds (used by the policy: information gain per second)
+#   outcomes     discrete outcomes; every test has `inconclusive` (ICMP blocked, a timeout, a missing tool)
+#   requires     session facts that must hold for the test to run (e.g. target_site: the user named a site)
+#   opt_in       slow or heavy tests that only run when the user allows them (--allow-slow)
+#   likelihoods  P(outcome | cause) for every cause in hypotheses.yaml; each row sums to 1
+#
+# Rows are validated on load: they must sum to 1 (±1e-6) and name exactly the test's outcomes.
+# A floor of 0.01 is then applied and the row renormalised so that no result is ever "impossible".
+# Without the floor a single noisy result (one dropped ping, a flaky parser) could drive the true cause to
+# probability 0 and no later evidence could bring it back. See docs/MATH.md, "The likelihood floor".
+#
+# The numbers are informed judgement, written before any lab run. Changes made after Fault Lab runs are
+# recorded in docs/DECISIONS.md with the reason.
+#
+# Row order is the same in every test, to make tables easy to compare by eye.
+
+tests:
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: link_status
+    name: Network link
+    description: Is any physical or wireless adapter up with a link (cable connected or Wi-Fi associated)?
+    cost: 0.5
+    outcomes: [up, down, inconclusive]
+    likelihoods:
+      no_fault:          {up: 0.96, down: 0.01, inconclusive: 0.03}  # healthy by definition; slack for probe errors
+      adapter_down:      {up: 0.06, down: 0.88, inconclusive: 0.06}  # defining signature; "up" when a stray virtual adapter is counted
+      wifi_weak:         {up: 0.90, down: 0.06, inconclusive: 0.04}  # still associated, so the link is up; brief drops can show down
+      wifi_disconnected: {up: 0.07, down: 0.88, inconclusive: 0.05}  # not associated means no carrier; up only if another adapter has a link
+      dhcp_failure:      {up: 0.95, down: 0.02, inconclusive: 0.03}  # DHCP is layer 3; the link itself is fine
+      bad_static_config: {up: 0.95, down: 0.02, inconclusive: 0.03}  # wrong IP settings don't affect the link
+      gateway_down:      {up: 0.86, down: 0.11, inconclusive: 0.03}  # a hung router keeps its port and radio up; a powered-off one drops Wi-Fi
+      upstream_down:     {up: 0.96, down: 0.01, inconclusive: 0.03}  # WAN fault, LAN link unaffected
+      dns_failure:       {up: 0.96, down: 0.01, inconclusive: 0.03}  # unrelated to the link
+      dns_misconfigured: {up: 0.96, down: 0.01, inconclusive: 0.03}  # unrelated to the link
+      captive_portal:    {up: 0.96, down: 0.01, inconclusive: 0.03}  # associated to the guest network
+      proxy_or_vpn:      {up: 0.96, down: 0.01, inconclusive: 0.03}  # unrelated to the link
+      congestion:        {up: 0.94, down: 0.03, inconclusive: 0.03}  # a flapping link is one cause of loss
+      clock_skew:        {up: 0.96, down: 0.01, inconclusive: 0.03}  # unrelated to the link
+      site_down:         {up: 0.96, down: 0.01, inconclusive: 0.03}  # unrelated to the link
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: wifi_signal
+    name: Wi-Fi signal
+    description: >
+      Signal strength of the active Wi-Fi connection. strong = RSSI above -67 dBm (about 60%+),
+      weak = below that; disconnected = a Wi-Fi adapter exists but is not joined to a network;
+      not_wifi = no Wi-Fi adapter, or the active connection is wired.
+    cost: 1.0
+    outcomes: [strong, weak, disconnected, not_wifi, inconclusive]
+    likelihoods:
+      no_fault:          {strong: 0.62, weak: 0.06, disconnected: 0.01, not_wifi: 0.26, inconclusive: 0.05}  # population mix: mostly good Wi-Fi, about a quarter wired
+      adapter_down:      {strong: 0.02, weak: 0.02, disconnected: 0.30, not_wifi: 0.56, inconclusive: 0.10}  # a disabled Wi-Fi adapter disappears (not_wifi); radio switched off shows disconnected
+      wifi_weak:         {strong: 0.10, weak: 0.72, disconnected: 0.06, not_wifi: 0.02, inconclusive: 0.10}  # defining; "strong" when the real problem is interference rather than RSSI
+      wifi_disconnected: {strong: 0.02, weak: 0.02, disconnected: 0.84, not_wifi: 0.05, inconclusive: 0.07}  # defining
+      dhcp_failure:      {strong: 0.55, weak: 0.10, disconnected: 0.03, not_wifi: 0.26, inconclusive: 0.06}  # unrelated; slightly more weak because DHCP over a marginal link times out
+      bad_static_config: {strong: 0.50, weak: 0.06, disconnected: 0.01, not_wifi: 0.38, inconclusive: 0.05}  # static addressing is more common on wired desks
+      gateway_down:      {strong: 0.50, weak: 0.07, disconnected: 0.10, not_wifi: 0.27, inconclusive: 0.06}  # a router that lost power also takes its Wi-Fi down
+      upstream_down:     {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      dns_failure:       {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      dns_misconfigured: {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      captive_portal:    {strong: 0.62, weak: 0.14, disconnected: 0.01, not_wifi: 0.18, inconclusive: 0.05}  # portals are mostly on crowded guest Wi-Fi
+      proxy_or_vpn:      {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      congestion:        {strong: 0.55, weak: 0.12, disconnected: 0.01, not_wifi: 0.27, inconclusive: 0.05}  # busy shared Wi-Fi is one source of loss
+      clock_skew:        {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+      site_down:         {strong: 0.58, weak: 0.08, disconnected: 0.01, not_wifi: 0.28, inconclusive: 0.05}  # unrelated: population mix
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: ip_config
+    name: IP address
+    description: >
+      How the active adapter got its IPv4 address. apipa = self-assigned 169.254.x.x; none = no IPv4
+      address; static_suspect = manual address with no gateway, an invalid host address or an implausible
+      mask (a gateway outside the subnet is checked separately by subnet_sanity).
+    cost: 0.8
+    outcomes: [dhcp_ok, apipa, none, static_ok, static_suspect, inconclusive]
+    likelihoods:
+      no_fault:          {dhcp_ok: 0.82, apipa: 0.01, none: 0.01, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.03}  # most networks use DHCP; some desks are static
+      adapter_down:      {dhcp_ok: 0.04, apipa: 0.06, none: 0.72, static_ok: 0.08, static_suspect: 0.02, inconclusive: 0.08}  # no link, no address (Windows: "Media disconnected"); Linux keeps static addresses on a down link
+      wifi_weak:         {dhcp_ok: 0.78, apipa: 0.05, none: 0.04, static_ok: 0.08, static_suspect: 0.01, inconclusive: 0.04}  # DHCP can time out over a marginal link
+      wifi_disconnected: {dhcp_ok: 0.03, apipa: 0.06, none: 0.80, static_ok: 0.04, static_suspect: 0.01, inconclusive: 0.06}  # not associated, no lease
+      dhcp_failure:      {dhcp_ok: 0.02, apipa: 0.58, none: 0.33, static_ok: 0.01, static_suspect: 0.02, inconclusive: 0.04}  # defining: APIPA on Windows and macOS, nothing at all on most Linux
+      bad_static_config: {dhcp_ok: 0.03, apipa: 0.05, none: 0.03, static_ok: 0.40, static_suspect: 0.45, inconclusive: 0.04}  # wrong but plausible-looking (wrong gateway in-subnet) or visibly broken; a duplicate address can trigger APIPA on Windows
+      gateway_down:      {dhcp_ok: 0.74, apipa: 0.06, none: 0.03, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.04}  # lease still valid; APIPA if it expired while the router was down
+      upstream_down:     {dhcp_ok: 0.84, apipa: 0.01, none: 0.01, static_ok: 0.11, static_suspect: 0.01, inconclusive: 0.02}  # LAN addressing unaffected
+      dns_failure:       {dhcp_ok: 0.83, apipa: 0.01, none: 0.01, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.02}  # unrelated
+      dns_misconfigured: {dhcp_ok: 0.70, apipa: 0.01, none: 0.01, static_ok: 0.24, static_suspect: 0.02, inconclusive: 0.02}  # manual DNS often comes with manual addressing
+      captive_portal:    {dhcp_ok: 0.94, apipa: 0.01, none: 0.01, static_ok: 0.01, static_suspect: 0.01, inconclusive: 0.02}  # guest networks are always DHCP
+      proxy_or_vpn:      {dhcp_ok: 0.80, apipa: 0.01, none: 0.01, static_ok: 0.14, static_suspect: 0.01, inconclusive: 0.03}  # VPN adapters sometimes appear as static
+      congestion:        {dhcp_ok: 0.83, apipa: 0.01, none: 0.01, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.02}  # unrelated
+      clock_skew:        {dhcp_ok: 0.83, apipa: 0.01, none: 0.01, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.02}  # unrelated
+      site_down:         {dhcp_ok: 0.83, apipa: 0.01, none: 0.01, static_ok: 0.12, static_suspect: 0.01, inconclusive: 0.02}  # unrelated
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: subnet_sanity
+    name: Subnet check
+    description: >
+      Is the default gateway inside the adapter's own subnet (address AND mask == gateway AND mask)?
+      inconclusive when there is no address or no gateway to compare. Needs the same data as ip_config,
+      so it costs the same.
+    cost: 0.8
+    outcomes: [ok, mismatch, inconclusive]
+    likelihoods:
+      no_fault:          {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # healthy config is consistent
+      adapter_down:      {ok: 0.12, mismatch: 0.03, inconclusive: 0.85}  # usually nothing to compare; static configs survive a down link
+      wifi_weak:         {ok: 0.88, mismatch: 0.01, inconclusive: 0.11}  # fine unless DHCP timed out
+      wifi_disconnected: {ok: 0.08, mismatch: 0.02, inconclusive: 0.90}  # nothing to compare
+      dhcp_failure:      {ok: 0.04, mismatch: 0.06, inconclusive: 0.90}  # no gateway with APIPA; a stale gateway next to APIPA shows mismatch
+      bad_static_config: {ok: 0.35, mismatch: 0.50, inconclusive: 0.15}  # a wrong mask or gateway usually puts the gateway outside the subnet; a wrong in-subnet gateway passes
+      gateway_down:      {ok: 0.88, mismatch: 0.01, inconclusive: 0.11}  # config still consistent; inconclusive if the lease expired
+      upstream_down:     {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
+      dns_failure:       {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
+      dns_misconfigured: {ok: 0.95, mismatch: 0.02, inconclusive: 0.03}  # unrelated; slightly more manual configs
+      captive_portal:    {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # DHCP-assigned, consistent
+      proxy_or_vpn:      {ok: 0.95, mismatch: 0.01, inconclusive: 0.04}  # point-to-point VPN interfaces can confuse the check
+      congestion:        {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
+      clock_skew:        {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
+      site_down:         {ok: 0.96, mismatch: 0.01, inconclusive: 0.03}  # unrelated
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: ping_gateway
+    name: Ping the router
+    description: >
+      Three ICMP echo requests to the default gateway. ok if any reply arrives. No configured gateway counts
+      as fail. inconclusive when ping can't be run (missing tool, unreadable output).
+    cost: 1.5
+    outcomes: [ok, fail, inconclusive]
+    likelihoods:
+      no_fault:          {ok: 0.92, fail: 0.05, inconclusive: 0.03}  # some routers and APs ignore ICMP (client isolation, firewall)
+      adapter_down:      {ok: 0.02, fail: 0.93, inconclusive: 0.05}  # no link, no reply
+      wifi_weak:         {ok: 0.62, fail: 0.30, inconclusive: 0.08}  # all three lost happens on a bad link
+      wifi_disconnected: {ok: 0.02, fail: 0.93, inconclusive: 0.05}  # no link, no reply
+      dhcp_failure:      {ok: 0.02, fail: 0.93, inconclusive: 0.05}  # no gateway configured counts as fail
+      bad_static_config: {ok: 0.18, fail: 0.78, inconclusive: 0.04}  # gateway outside the subnet is unreachable; a mistyped mask sometimes still reaches it
+      gateway_down:      {ok: 0.03, fail: 0.93, inconclusive: 0.04}  # defining
+      upstream_down:     {ok: 0.92, fail: 0.05, inconclusive: 0.03}  # LAN side healthy
+      dns_failure:       {ok: 0.92, fail: 0.05, inconclusive: 0.03}  # LAN side healthy
+      dns_misconfigured: {ok: 0.92, fail: 0.05, inconclusive: 0.03}  # LAN side healthy
+      captive_portal:    {ok: 0.80, fail: 0.16, inconclusive: 0.04}  # guest networks often filter ICMP to the gateway
+      proxy_or_vpn:      {ok: 0.85, fail: 0.11, inconclusive: 0.04}  # a full-tunnel VPN may block LAN traffic
+      congestion:        {ok: 0.86, fail: 0.10, inconclusive: 0.04}  # a saturated local link drops even first-hop packets
+      clock_skew:        {ok: 0.92, fail: 0.05, inconclusive: 0.03}  # unrelated
+      site_down:         {ok: 0.92, fail: 0.05, inconclusive: 0.03}  # unrelated
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: ping_public_ip
+    name: Ping the internet
+    description: >
+      Three ICMP echo requests to each of two public IP addresses (no DNS involved). ok if any reply arrives.
+    cost: 2.0
+    outcomes: [ok, fail, inconclusive]
+    likelihoods:
+      no_fault:          {ok: 0.88, fail: 0.09, inconclusive: 0.03}  # some networks block outbound ICMP (corporate firewalls, cloud hosts)
+      adapter_down:      {ok: 0.02, fail: 0.93, inconclusive: 0.05}  # no link
+      wifi_weak:         {ok: 0.58, fail: 0.34, inconclusive: 0.08}  # loss compounds over the extra hops
+      wifi_disconnected: {ok: 0.02, fail: 0.93, inconclusive: 0.05}  # no link
+      dhcp_failure:      {ok: 0.02, fail: 0.93, inconclusive: 0.05}  # no route
+      bad_static_config: {ok: 0.06, fail: 0.90, inconclusive: 0.04}  # no working route out
+      gateway_down:      {ok: 0.02, fail: 0.94, inconclusive: 0.04}  # nothing beyond a dead gateway
+      upstream_down:     {ok: 0.04, fail: 0.92, inconclusive: 0.04}  # defining; ok only in a partial outage
+      dns_failure:       {ok: 0.88, fail: 0.09, inconclusive: 0.03}  # the IP path works by definition
+      dns_misconfigured: {ok: 0.88, fail: 0.09, inconclusive: 0.03}  # the IP path works by definition
+      captive_portal:    {ok: 0.25, fail: 0.71, inconclusive: 0.04}  # most portals block everything until sign-in; some allow ICMP
+      proxy_or_vpn:      {ok: 0.70, fail: 0.26, inconclusive: 0.04}  # ICMP isn't proxied; a broken VPN tunnel drops it
+      congestion:        {ok: 0.86, fail: 0.10, inconclusive: 0.04}  # with six packets, losing all of them is rare even at 30% loss
+      clock_skew:        {ok: 0.88, fail: 0.09, inconclusive: 0.03}  # unrelated
+      site_down:         {ok: 0.88, fail: 0.09, inconclusive: 0.03}  # unrelated
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: dns_system
+    name: DNS lookup (system)
+    description: >
+      Resolve a well-known name with the operating system's resolver. ok under 1.5 s, slow above that,
+      fail on error or after 5 s. Recently used names may be answered from the OS cache.
+    cost: 1.0
+    outcomes: [ok, slow, fail, inconclusive]
+    likelihoods:
+      no_fault:          {ok: 0.90, slow: 0.05, fail: 0.03, inconclusive: 0.02}  # healthy resolvers answer fast
+      adapter_down:      {ok: 0.07, slow: 0.01, fail: 0.88, inconclusive: 0.04}  # the OS cache may still answer recently used names
+      wifi_weak:         {ok: 0.48, slow: 0.25, fail: 0.22, inconclusive: 0.05}  # lost UDP queries are retried after a timeout
+      wifi_disconnected: {ok: 0.07, slow: 0.01, fail: 0.88, inconclusive: 0.04}  # cache only
+      dhcp_failure:      {ok: 0.07, slow: 0.01, fail: 0.88, inconclusive: 0.04}  # cache only
+      bad_static_config: {ok: 0.10, slow: 0.02, fail: 0.84, inconclusive: 0.04}  # cache, or a reachable in-subnet DNS server
+      gateway_down:      {ok: 0.07, slow: 0.02, fail: 0.87, inconclusive: 0.04}  # the router is usually the DNS server too
+      upstream_down:     {ok: 0.10, slow: 0.04, fail: 0.83, inconclusive: 0.03}  # the router's DNS cache may answer a popular name
+      dns_failure:       {ok: 0.05, slow: 0.08, fail: 0.84, inconclusive: 0.03}  # defining
+      dns_misconfigured: {ok: 0.05, slow: 0.10, fail: 0.82, inconclusive: 0.03}  # defining; "slow" when a working secondary answers after the dead primary times out
+      captive_portal:    {ok: 0.75, slow: 0.06, fail: 0.16, inconclusive: 0.03}  # portals usually let DNS through or answer it themselves
+      proxy_or_vpn:      {ok: 0.70, slow: 0.08, fail: 0.19, inconclusive: 0.03}  # VPN DNS settings can break lookups
+      congestion:        {ok: 0.52, slow: 0.36, fail: 0.09, inconclusive: 0.03}  # lost queries are retried after a timeout, so lookups are slow
+      clock_skew:        {ok: 0.90, slow: 0.05, fail: 0.03, inconclusive: 0.02}  # unrelated
+      site_down:         {ok: 0.90, slow: 0.05, fail: 0.03, inconclusive: 0.02}  # the general lookup works; the named site is target_site's job
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: dns_direct
+    name: DNS lookup (public resolver)
+    description: >
+      Resolve the same name by sending the query straight to public resolvers, bypassing the system's
+      configured DNS servers.
+    cost: 1.0
+    outcomes: [ok, fail, inconclusive]
+    likelihoods:
+      no_fault:          {ok: 0.88, fail: 0.09, inconclusive: 0.03}  # some networks block DNS to anything but their own resolver
+      adapter_down:      {ok: 0.02, fail: 0.93, inconclusive: 0.05}  # no link
+      wifi_weak:         {ok: 0.66, fail: 0.28, inconclusive: 0.06}  # queries and retries can all be lost
+      wifi_disconnected: {ok: 0.02, fail: 0.93, inconclusive: 0.05}  # no link
+      dhcp_failure:      {ok: 0.02, fail: 0.93, inconclusive: 0.05}  # no route
+      bad_static_config: {ok: 0.05, fail: 0.91, inconclusive: 0.04}  # no working route out
+      gateway_down:      {ok: 0.02, fail: 0.94, inconclusive: 0.04}  # nothing beyond a dead gateway
+      upstream_down:     {ok: 0.04, fail: 0.92, inconclusive: 0.04}  # nothing beyond the router
+      dns_failure:       {ok: 0.03, fail: 0.93, inconclusive: 0.04}  # defining: public resolvers fail too (ok only if the fault is intermittent)
+      dns_misconfigured: {ok: 0.94, fail: 0.04, inconclusive: 0.02}  # defining: public resolvers work; the only clear separator from dns_failure
+      captive_portal:    {ok: 0.45, fail: 0.51, inconclusive: 0.04}  # some portals intercept and answer DNS, others drop it
+      proxy_or_vpn:      {ok: 0.68, fail: 0.28, inconclusive: 0.04}  # VPNs often block outside resolvers to prevent DNS leaks
+      congestion:        {ok: 0.84, fail: 0.13, inconclusive: 0.03}  # retries usually get through
+      clock_skew:        {ok: 0.88, fail: 0.09, inconclusive: 0.03}  # unrelated
+      site_down:         {ok: 0.88, fail: 0.09, inconclusive: 0.03}  # unrelated
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: captive_check
+    name: Captive portal check
+    description: >
+      Plain HTTP request to a connectivity-check URL whose exact response is known (for example HTTP 204
+      with no body). clean = exact expected response; redirected = a 3xx or different content (a login
+      page); fail = no response.
+    cost: 1.5
+    outcomes: [clean, redirected, fail, inconclusive]
+    likelihoods:
+      no_fault:          {clean: 0.94, redirected: 0.01, fail: 0.03, inconclusive: 0.02}  # healthy
+      adapter_down:      {clean: 0.01, redirected: 0.01, fail: 0.94, inconclusive: 0.04}  # no link
+      wifi_weak:         {clean: 0.58, redirected: 0.02, fail: 0.35, inconclusive: 0.05}  # TCP may stall and time out
+      wifi_disconnected: {clean: 0.01, redirected: 0.01, fail: 0.94, inconclusive: 0.04}  # no link
+      dhcp_failure:      {clean: 0.01, redirected: 0.01, fail: 0.94, inconclusive: 0.04}  # no route
+      bad_static_config: {clean: 0.03, redirected: 0.01, fail: 0.92, inconclusive: 0.04}  # no working route out
+      gateway_down:      {clean: 0.01, redirected: 0.01, fail: 0.95, inconclusive: 0.03}  # nothing beyond a dead gateway
+      upstream_down:     {clean: 0.03, redirected: 0.03, fail: 0.91, inconclusive: 0.03}  # a few ISP routers show their own "internet is down" page
+      dns_failure:       {clean: 0.06, redirected: 0.02, fail: 0.89, inconclusive: 0.03}  # the check host's name can't be resolved unless cached
+      dns_misconfigured: {clean: 0.06, redirected: 0.02, fail: 0.89, inconclusive: 0.03}  # the check host's name can't be resolved unless cached
+      captive_portal:    {clean: 0.04, redirected: 0.86, fail: 0.07, inconclusive: 0.03}  # defining
+      proxy_or_vpn:      {clean: 0.18, redirected: 0.04, fail: 0.74, inconclusive: 0.04}  # a dead proxy fails HTTP; enterprise proxies may answer with a block page
+      congestion:        {clean: 0.76, redirected: 0.01, fail: 0.20, inconclusive: 0.03}  # usually gets through, sometimes times out
+      clock_skew:        {clean: 0.94, redirected: 0.01, fail: 0.03, inconclusive: 0.02}  # plain HTTP doesn't care about the clock
+      site_down:         {clean: 0.94, redirected: 0.01, fail: 0.03, inconclusive: 0.02}  # unrelated
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: https_check
+    name: Secure connection (HTTPS)
+    description: >
+      HTTPS request to a well-known site with full certificate verification. ok = any HTTP response over a
+      verified TLS session; tls_error = certificate or handshake failure; fail = no connection.
+    cost: 2.0
+    outcomes: [ok, tls_error, fail, inconclusive]
+    likelihoods:
+      no_fault:          {ok: 0.94, tls_error: 0.01, fail: 0.03, inconclusive: 0.02}  # healthy
+      adapter_down:      {ok: 0.01, tls_error: 0.01, fail: 0.94, inconclusive: 0.04}  # no link
+      wifi_weak:         {ok: 0.58, tls_error: 0.02, fail: 0.35, inconclusive: 0.05}  # handshakes time out on a bad link
+      wifi_disconnected: {ok: 0.01, tls_error: 0.01, fail: 0.94, inconclusive: 0.04}  # no link
+      dhcp_failure:      {ok: 0.01, tls_error: 0.01, fail: 0.94, inconclusive: 0.04}  # no route
+      bad_static_config: {ok: 0.03, tls_error: 0.01, fail: 0.92, inconclusive: 0.04}  # no working route out
+      gateway_down:      {ok: 0.01, tls_error: 0.01, fail: 0.95, inconclusive: 0.03}  # nothing beyond a dead gateway
+      upstream_down:     {ok: 0.03, tls_error: 0.02, fail: 0.92, inconclusive: 0.03}  # nothing beyond the router
+      dns_failure:       {ok: 0.05, tls_error: 0.01, fail: 0.91, inconclusive: 0.03}  # the name can't be resolved
+      dns_misconfigured: {ok: 0.05, tls_error: 0.01, fail: 0.91, inconclusive: 0.03}  # the name can't be resolved
+      captive_portal:    {ok: 0.04, tls_error: 0.30, fail: 0.63, inconclusive: 0.03}  # blocked until sign-in; portals that intercept HTTPS present their own certificate
+      proxy_or_vpn:      {ok: 0.12, tls_error: 0.10, fail: 0.74, inconclusive: 0.04}  # dead proxy; TLS-inspecting proxies cause certificate errors
+      congestion:        {ok: 0.74, tls_error: 0.02, fail: 0.21, inconclusive: 0.03}  # usually completes, sometimes times out
+      clock_skew:        {ok: 0.10, tls_error: 0.80, fail: 0.07, inconclusive: 0.03}  # defining; a skew of minutes doesn't break TLS
+      site_down:         {ok: 0.94, tls_error: 0.01, fail: 0.03, inconclusive: 0.02}  # the well-known site works
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: clock_check
+    name: Clock check
+    description: >
+      Compare the system clock with the Date header of a plain HTTP response (HTTPS would fail exactly when
+      the clock is wrong). skewed = more than 5 minutes apart. inconclusive when no server answers.
+    cost: 1.0
+    outcomes: [ok, skewed, inconclusive]
+    likelihoods:
+      no_fault:          {ok: 0.94, skewed: 0.02, inconclusive: 0.04}  # clocks are NTP-synced nearly everywhere
+      adapter_down:      {ok: 0.02, skewed: 0.01, inconclusive: 0.97}  # no server to compare with
+      wifi_weak:         {ok: 0.66, skewed: 0.02, inconclusive: 0.32}  # the request may time out
+      wifi_disconnected: {ok: 0.02, skewed: 0.01, inconclusive: 0.97}  # no server to compare with
+      dhcp_failure:      {ok: 0.02, skewed: 0.01, inconclusive: 0.97}  # no server to compare with
+      bad_static_config: {ok: 0.03, skewed: 0.01, inconclusive: 0.96}  # no server to compare with
+      gateway_down:      {ok: 0.02, skewed: 0.01, inconclusive: 0.97}  # no server to compare with
+      upstream_down:     {ok: 0.04, skewed: 0.01, inconclusive: 0.95}  # no server to compare with
+      dns_failure:       {ok: 0.06, skewed: 0.01, inconclusive: 0.93}  # the check host needs a name lookup
+      dns_misconfigured: {ok: 0.06, skewed: 0.01, inconclusive: 0.93}  # the check host needs a name lookup
+      captive_portal:    {ok: 0.70, skewed: 0.03, inconclusive: 0.27}  # the portal's own Date header is usually right
+      proxy_or_vpn:      {ok: 0.22, skewed: 0.02, inconclusive: 0.76}  # HTTP through a dead proxy fails
+      congestion:        {ok: 0.78, skewed: 0.02, inconclusive: 0.20}  # usually gets through
+      clock_skew:        {ok: 0.06, skewed: 0.88, inconclusive: 0.06}  # defining
+      site_down:         {ok: 0.94, skewed: 0.02, inconclusive: 0.04}  # unrelated
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: proxy_check
+    name: Proxy and VPN settings
+    description: >
+      Read proxy environment variables and the OS proxy settings, and look for active VPN-like adapters
+      (tun, tap, wg, utun, ppp, vendor VPN drivers). proxy_set takes precedence when both are present.
+    cost: 0.5
+    outcomes: [none, proxy_set, vpn_active, inconclusive]
+    likelihoods:
+      no_fault:          {none: 0.84, proxy_set: 0.04, vpn_active: 0.09, inconclusive: 0.03}  # some healthy machines have a corporate proxy or an always-on VPN
+      adapter_down:      {none: 0.86, proxy_set: 0.03, vpn_active: 0.06, inconclusive: 0.05}  # VPNs drop when the link goes
+      wifi_weak:         {none: 0.84, proxy_set: 0.04, vpn_active: 0.09, inconclusive: 0.03}  # unrelated: population mix
+      wifi_disconnected: {none: 0.86, proxy_set: 0.03, vpn_active: 0.06, inconclusive: 0.05}  # VPNs drop when the link goes
+      dhcp_failure:      {none: 0.84, proxy_set: 0.04, vpn_active: 0.09, inconclusive: 0.03}  # unrelated: population mix
+      bad_static_config: {none: 0.82, proxy_set: 0.06, vpn_active: 0.09, inconclusive: 0.03}  # office-configured laptops carry office proxies too
+      gateway_down:      {none: 0.84, proxy_set: 0.04, vpn_active: 0.09, inconclusive: 0.03}  # unrelated: population mix
+      upstream_down:     {none: 0.84, proxy_set: 0.04, vpn_active: 0.09, inconclusive: 0.03}  # unrelated: population mix
+      dns_failure:       {none: 0.84, proxy_set: 0.04, vpn_active: 0.09, inconclusive: 0.03}  # unrelated: population mix
+      dns_misconfigured: {none: 0.78, proxy_set: 0.04, vpn_active: 0.15, inconclusive: 0.03}  # leftover VPN DNS settings are a common cause
+      captive_portal:    {none: 0.83, proxy_set: 0.03, vpn_active: 0.11, inconclusive: 0.03}  # travellers often have a VPN client running
+      proxy_or_vpn:      {none: 0.06, proxy_set: 0.50, vpn_active: 0.40, inconclusive: 0.04}  # defining; "none" when the culprit is a PAC script we can't see
+      congestion:        {none: 0.84, proxy_set: 0.04, vpn_active: 0.09, inconclusive: 0.03}  # unrelated: population mix
+      clock_skew:        {none: 0.84, proxy_set: 0.04, vpn_active: 0.09, inconclusive: 0.03}  # unrelated: population mix
+      site_down:         {none: 0.84, proxy_set: 0.04, vpn_active: 0.09, inconclusive: 0.03}  # unrelated: population mix
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: loss_latency
+    name: Packet loss and delay
+    description: >
+      Twenty pings to a public IP. good = loss up to 2%, average under 150 ms and jitter under 30 ms;
+      bad = loss of 10% or more, or average 400 ms or more; degraded otherwise. inconclusive when nothing
+      replies at all: that is "no path", which ping_public_ip already measures, not a quality reading.
+    cost: 5.0
+    outcomes: [good, degraded, bad, inconclusive]
+    likelihoods:
+      no_fault:          {good: 0.84, degraded: 0.08, bad: 0.02, inconclusive: 0.06}  # healthy; inconclusive where ICMP is blocked
+      adapter_down:      {good: 0.01, degraded: 0.01, bad: 0.03, inconclusive: 0.95}  # nothing replies
+      wifi_weak:         {good: 0.10, degraded: 0.40, bad: 0.38, inconclusive: 0.12}  # retransmissions add loss and jitter
+      wifi_disconnected: {good: 0.01, degraded: 0.01, bad: 0.03, inconclusive: 0.95}  # nothing replies
+      dhcp_failure:      {good: 0.01, degraded: 0.01, bad: 0.03, inconclusive: 0.95}  # nothing replies
+      bad_static_config: {good: 0.03, degraded: 0.01, bad: 0.03, inconclusive: 0.93}  # nothing replies
+      gateway_down:      {good: 0.01, degraded: 0.01, bad: 0.03, inconclusive: 0.95}  # nothing replies
+      upstream_down:     {good: 0.02, degraded: 0.02, bad: 0.08, inconclusive: 0.88}  # nothing replies; partial outages show heavy loss
+      dns_failure:       {good: 0.80, degraded: 0.09, bad: 0.03, inconclusive: 0.08}  # IP path healthy
+      dns_misconfigured: {good: 0.80, degraded: 0.09, bad: 0.03, inconclusive: 0.08}  # IP path healthy
+      captive_portal:    {good: 0.22, degraded: 0.06, bad: 0.04, inconclusive: 0.68}  # usually blocked before sign-in
+      proxy_or_vpn:      {good: 0.62, degraded: 0.10, bad: 0.04, inconclusive: 0.24}  # ICMP unaffected by a proxy; a VPN adds delay or blocks it
+      congestion:        {good: 0.04, degraded: 0.38, bad: 0.52, inconclusive: 0.06}  # defining
+      clock_skew:        {good: 0.84, degraded: 0.08, bad: 0.02, inconclusive: 0.06}  # unrelated
+      site_down:         {good: 0.84, degraded: 0.08, bad: 0.02, inconclusive: 0.06}  # unrelated
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: traceroute_locate
+    name: Find where the path stops
+    description: >
+      Traceroute to a public IP (opt-in: slow). local = even the gateway doesn't answer; isp = the gateway
+      answers but the path stops within a few hops after it; beyond = the destination is reached or the path
+      clearly continues into the internet.
+    cost: 20.0
+    opt_in: true
+    outcomes: [local, isp, beyond, inconclusive]
+    likelihoods:
+      no_fault:          {local: 0.03, isp: 0.08, beyond: 0.82, inconclusive: 0.07}  # filtered hops can make a healthy path look stuck at the ISP
+      adapter_down:      {local: 0.85, isp: 0.02, beyond: 0.01, inconclusive: 0.12}  # nothing answers
+      wifi_weak:         {local: 0.25, isp: 0.12, beyond: 0.53, inconclusive: 0.10}  # probes get lost at random
+      wifi_disconnected: {local: 0.85, isp: 0.02, beyond: 0.01, inconclusive: 0.12}  # nothing answers
+      dhcp_failure:      {local: 0.85, isp: 0.02, beyond: 0.01, inconclusive: 0.12}  # nothing answers
+      bad_static_config: {local: 0.82, isp: 0.04, beyond: 0.02, inconclusive: 0.12}  # nothing answers
+      gateway_down:      {local: 0.86, isp: 0.03, beyond: 0.01, inconclusive: 0.10}  # defining: stops before the gateway
+      upstream_down:     {local: 0.08, isp: 0.78, beyond: 0.06, inconclusive: 0.08}  # defining: stops right after the gateway
+      dns_failure:       {local: 0.03, isp: 0.08, beyond: 0.82, inconclusive: 0.07}  # traceroute uses IPs, unaffected
+      dns_misconfigured: {local: 0.03, isp: 0.08, beyond: 0.82, inconclusive: 0.07}  # traceroute uses IPs, unaffected
+      captive_portal:    {local: 0.15, isp: 0.60, beyond: 0.15, inconclusive: 0.10}  # the portal blocks everything past the gateway
+      proxy_or_vpn:      {local: 0.12, isp: 0.12, beyond: 0.66, inconclusive: 0.10}  # a VPN tunnel hides or breaks the path
+      congestion:        {local: 0.05, isp: 0.15, beyond: 0.72, inconclusive: 0.08}  # usually completes, with lost probes
+      clock_skew:        {local: 0.03, isp: 0.08, beyond: 0.82, inconclusive: 0.07}  # unrelated
+      site_down:         {local: 0.03, isp: 0.08, beyond: 0.82, inconclusive: 0.07}  # unrelated
+
+  # ---------------------------------------------------------------------------------------------------
+  - id: target_site
+    name: The site you named
+    description: >
+      HTTPS request (falling back to HTTP) to the site the user named. ok = any response below HTTP 500;
+      fail = name lookup failure, no connection, TLS failure or a 5xx response.
+    cost: 2.0
+    requires: [target_site]
+    outcomes: [ok, fail, not_applicable, inconclusive]
+    likelihoods:
+      no_fault:          {ok: 0.90, fail: 0.06, not_applicable: 0.01, inconclusive: 0.03}  # the site works now; the problem isn't reproducible
+      adapter_down:      {ok: 0.01, fail: 0.95, not_applicable: 0.01, inconclusive: 0.03}  # nothing works
+      wifi_weak:         {ok: 0.55, fail: 0.40, not_applicable: 0.01, inconclusive: 0.04}  # sometimes completes
+      wifi_disconnected: {ok: 0.01, fail: 0.95, not_applicable: 0.01, inconclusive: 0.03}  # nothing works
+      dhcp_failure:      {ok: 0.01, fail: 0.95, not_applicable: 0.01, inconclusive: 0.03}  # nothing works
+      bad_static_config: {ok: 0.02, fail: 0.94, not_applicable: 0.01, inconclusive: 0.03}  # nothing works
+      gateway_down:      {ok: 0.01, fail: 0.95, not_applicable: 0.01, inconclusive: 0.03}  # nothing works
+      upstream_down:     {ok: 0.03, fail: 0.93, not_applicable: 0.01, inconclusive: 0.03}  # nothing beyond the router
+      dns_failure:       {ok: 0.05, fail: 0.91, not_applicable: 0.01, inconclusive: 0.03}  # the name can't be resolved
+      dns_misconfigured: {ok: 0.05, fail: 0.91, not_applicable: 0.01, inconclusive: 0.03}  # the name can't be resolved
+      captive_portal:    {ok: 0.05, fail: 0.91, not_applicable: 0.01, inconclusive: 0.03}  # redirected or blocked
+      proxy_or_vpn:      {ok: 0.12, fail: 0.84, not_applicable: 0.01, inconclusive: 0.03}  # the proxy or tunnel breaks it
+      congestion:        {ok: 0.62, fail: 0.34, not_applicable: 0.01, inconclusive: 0.03}  # slow but usually completes
+      clock_skew:        {ok: 0.22, fail: 0.74, not_applicable: 0.01, inconclusive: 0.03}  # HTTPS sites fail the same certificate date check
+      site_down:         {ok: 0.05, fail: 0.91, not_applicable: 0.01, inconclusive: 0.03}  # defining

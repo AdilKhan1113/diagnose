@@ -1,0 +1,77 @@
+id: hotel_wifi
+title: Hotel Wi-Fi
+story: >
+  You've just checked in and joined the hotel's Wi-Fi. The Wi-Fi icon says connected, but no website
+  will load and your email app keeps saying it is offline.
+truth: captive_portal
+os: windows
+platform:
+  os: Windows 11 Home 23H2
+  hostname: LAPTOP-7Q2M
+  adapter: Wi-Fi (Intel Wi-Fi 6 AX201)
+results:
+  link_status:
+    outcome: up
+    summary: "Wi-Fi adapter is up (link speed 144 Mbps)"
+    raw: {adapters_up: ["Wi-Fi"], adapters_down: ["Ethernet"]}
+    duration: 0.4
+  wifi_signal:
+    outcome: strong
+    summary: "Connected to 'GrandHotel-Guest', signal 82% (-58 dBm)"
+    raw: {ssid: GrandHotel-Guest, bssid: "a4:2b:8c:11:3e:90", signal_percent: 82, rssi_dbm: -58, channel: 36}
+    duration: 0.9
+  ip_config:
+    outcome: dhcp_ok
+    summary: "DHCP address 10.24.81.137/22, gateway 10.24.80.1"
+    raw: {interface: Wi-Fi, address: 10.24.81.137, prefix: 22, origin: Dhcp, gateway: 10.24.80.1, dns: [10.24.80.1]}
+    duration: 0.8
+  subnet_sanity:
+    outcome: ok
+    summary: "Gateway 10.24.80.1 is inside 10.24.80.0/22"
+    raw: {network: 10.24.80.0/22, gateway: 10.24.80.1}
+    duration: 0.1
+  ping_gateway:
+    outcome: ok
+    summary: "3/3 replies from 10.24.80.1, average 3 ms"
+    raw: {host: 10.24.80.1, sent: 3, received: 3, avg_ms: 3.1}
+    duration: 0.6
+  ping_public_ip:
+    outcome: fail
+    summary: "No replies from 1.1.1.1 or 8.8.8.8"
+    raw: {"1.1.1.1": {sent: 3, received: 0}, "8.8.8.8": {sent: 3, received: 0}}
+    duration: 3.1
+  dns_system:
+    outcome: ok
+    summary: "www.wikipedia.org resolved in 41 ms"
+    raw: {name: www.wikipedia.org, addresses: ["185.15.59.224"], ms: 41}
+    duration: 0.1
+  dns_direct:
+    outcome: fail
+    summary: "No answer from 1.1.1.1 or 8.8.8.8"
+    raw: {resolvers: {"1.1.1.1": timeout, "8.8.8.8": timeout}}
+    duration: 2.0
+  captive_check:
+    outcome: redirected
+    summary: "Expected HTTP 204, got 302 redirect to http://login.grandhotel-wifi.com/portal"
+    raw: {url: "http://connectivitycheck.gstatic.com/generate_204", status: 302, location: "http://login.grandhotel-wifi.com/portal?mac=..."}
+    duration: 0.5
+  https_check:
+    outcome: tls_error
+    summary: "Certificate for www.wikipedia.org was issued by 'GrandHotel Portal CA' (not trusted)"
+    raw: {url: "https://www.wikipedia.org/", error: "CERTIFICATE_VERIFY_FAILED: self-signed certificate in certificate chain"}
+    duration: 0.7
+  clock_check:
+    outcome: ok
+    summary: "System clock is 1 s from the server's time"
+    raw: {skew_s: 1.0}
+    duration: 0.5
+  proxy_check:
+    outcome: none
+    summary: "No proxy configured, no VPN adapter active"
+    raw: {env_proxies: {}, os_proxy: null, vpn_adapters: []}
+    duration: 0.3
+  loss_latency:
+    outcome: inconclusive
+    summary: "No replies to measure (ICMP blocked)"
+    raw: {sent: 20, received: 0}
+    duration: 5.0

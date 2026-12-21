@@ -1,0 +1,19 @@
+id: wrong_dns
+title: Leftover DNS setting
+story: >
+  A laptop that used to be configured for an old office can't open any website at home, even though
+  the Wi-Fi works on every other device.
+truth: dns_misconfigured
+os: windows
+platform: {os: Windows 10 Pro 22H2, hostname: OLD-OFFICE-LT, adapter: Wi-Fi}
+results:
+  dns_system:
+    outcome: fail
+    summary: "Lookup of www.wikipedia.org failed: DNS server 10.20.0.5 did not respond"
+    raw: {name: www.wikipedia.org, servers: [10.20.0.5], error: timeout}
+    duration: 5.0
+  dns_direct:
+    outcome: ok
+    summary: "1.1.1.1 answered www.wikipedia.org in 18 ms"
+    raw: {resolver: 1.1.1.1, ms: 18}
+  ping_public_ip: {outcome: ok, summary: "6/6 replies, average 14 ms"}

@@ -1,0 +1,538 @@
+# Possible causes ("hypotheses") that Diagnose reasons about.
+#
+# Single-fault assumption: exactly one of these explains the symptoms. See docs/MATH.md.
+#
+# Fields
+#   id            stable identifier used by tests.yaml and priors.yaml
+#   name          short plain-English name
+#   headline      the verdict sentence shown to a non-technical user
+#   explanation   what is actually going on, for a technician
+#   confirm       how a human can confirm it by hand
+#   fixes         numbered steps per OS, written for a non-technical user first
+#   technical     optional extra detail per OS (exact commands)
+#   owner_note    when the fix depends on someone else (ISP, hotel, office IT): what to tell them
+#   next_steps    "if that doesn't work"
+#   requires      the hypothesis only exists when these session facts hold
+#
+# Safety rules for fix text (enforced by tests/test_knowledge.py):
+#   never tell the user to disable a firewall or antivirus, never tell them to install unknown software.
+
+hypotheses:
+
+  - id: no_fault
+    name: No network fault found
+    headline: "Your network connection looks healthy right now. The problem is probably with one app or website, or it has stopped happening."
+    explanation: >
+      Link, addressing, gateway, internet reachability, DNS and HTTPS all behaved normally during the run.
+      The reported problem is either specific to one application or service, intermittent and not
+      happening at the moment of testing, or caused by something outside the network path (for example
+      an account or browser problem).
+    confirm: >
+      Try a different website and a different app. If those work, the network is fine and the problem
+      sits with the one service. If the problem comes and goes, note the exact time it happens.
+    fixes:
+      windows:
+        - "Close and reopen the app or browser that wasn't working."
+        - "Try the same site in a different browser or in a private window."
+        - "Restart the computer if the problem continues, then try again."
+        - "If it keeps coming and going, write down the time it happens and run Diagnose again while it is happening."
+      macos:
+        - "Quit the app or browser that wasn't working (Cmd+Q) and open it again."
+        - "Try the same site in a different browser or in a private window."
+        - "Restart the Mac if the problem continues, then try again."
+        - "If it keeps coming and going, write down the time it happens and run Diagnose again while it is happening."
+      linux:
+        - "Close and reopen the app or browser that wasn't working."
+        - "Try the same site in a different browser or in a private window."
+        - "Restart the computer if the problem continues, then try again."
+        - "If it keeps coming and going, write down the time it happens and run Diagnose again while it is happening."
+    next_steps:
+      - "Check the service's own status page for an outage."
+      - "Clear the browser cache and cookies for that one site."
+      - "Escalate with the times the problem happened; an intermittent fault needs monitoring, not a one-off test."
+
+  - id: adapter_down
+    name: Network adapter disabled or cable unplugged
+    headline: "Your computer has no network connection at all. A cable may be unplugged or the network adapter is switched off."
+    explanation: >
+      No physical or wireless adapter reports a link. Either the Ethernet cable is disconnected or damaged,
+      the adapter has been disabled in the operating system, or the adapter driver has failed.
+    confirm: >
+      Look at the network port: the link light on the computer and on the switch or router should be lit.
+      Check the adapter status in the OS network settings.
+    fixes:
+      windows:
+        - "If you use a cable, unplug it at both ends and push it back in firmly until it clicks. Try a different cable or wall port if you have one."
+        - "Open Settings > Network & internet > Advanced network settings and make sure your adapter is set to Enabled."
+        - "If you use Wi-Fi, check that Airplane mode is off and Wi-Fi is on."
+        - "Restart the computer."
+      macos:
+        - "If you use a cable or adapter dongle, unplug it and plug it back in firmly. Try a different cable or port if you have one."
+        - "Open System Settings > Network and check that your connection is listed and not marked inactive."
+        - "If you use Wi-Fi, make sure Wi-Fi is turned on in the menu bar."
+        - "Restart the Mac."
+      linux:
+        - "If you use a cable, unplug it at both ends and push it back in firmly. Try a different cable or port if you have one."
+        - "Open your network settings and make sure the wired or wireless connection is switched on."
+        - "Restart the computer."
+    technical:
+      windows:
+        - "Check adapters: `Get-NetAdapter | Format-Table Name, Status, LinkSpeed` (Status 'Disabled' or 'Disconnected')."
+        - "Re-enable (admin): `Enable-NetAdapter -Name \"Ethernet\"`."
+        - "Device Manager > Network adapters: a warning icon means a driver problem; update the driver through Windows Update or the PC maker's support site."
+      macos:
+        - "Check: `networksetup -listallhardwareports` and `ifconfig en0` (look for 'status: active')."
+      linux:
+        - "Check carrier: `ip link show` (look for NO-CARRIER or state DOWN) or `cat /sys/class/net/<if>/carrier`."
+        - "Bring up (root): `ip link set <if> up` or `nmcli device connect <if>`."
+    next_steps:
+      - "Test the cable and port with another device to find which part has failed."
+      - "If no adapter appears at all, the driver or hardware has failed: escalate for a hardware check."
+
+  - id: wifi_weak
+    name: Wi-Fi signal too weak or noisy
+    headline: "You are connected to Wi-Fi, but the signal is too weak or noisy for a reliable connection."
+    explanation: >
+      The wireless adapter is associated with an access point but the received signal strength is low
+      (RSSI around -75 dBm or worse, or signal quality under about 40%) or interference is high. Frames are
+      lost and retransmitted, so connections stall, time out or are very slow.
+    confirm: >
+      Move next to the router and test again. If the problem disappears close to the router, it is signal.
+    fixes:
+      windows:
+        - "Move closer to the Wi-Fi router, or remove obstacles such as walls, metal furniture and microwaves between you and it."
+        - "If your router offers a 2.4 GHz and a 5 GHz network, try the other one: 2.4 GHz reaches further, 5 GHz is faster nearby."
+        - "Restart the router by unplugging it for 30 seconds."
+        - "Use a network cable if one is available."
+      macos:
+        - "Move closer to the Wi-Fi router, or remove obstacles such as walls, metal furniture and microwaves between you and it."
+        - "If your router offers a 2.4 GHz and a 5 GHz network, try the other one: 2.4 GHz reaches further, 5 GHz is faster nearby."
+        - "Restart the router by unplugging it for 30 seconds."
+        - "Use a network cable or adapter if one is available."
+      linux:
+        - "Move closer to the Wi-Fi router, or remove obstacles between you and it."
+        - "If your router offers a 2.4 GHz and a 5 GHz network, try the other one."
+        - "Restart the router by unplugging it for 30 seconds."
+        - "Use a network cable if one is available."
+    technical:
+      windows:
+        - "Signal and channel: `netsh wlan show interfaces` (Signal %, Rssi, Channel, Receive/Transmit rate)."
+        - "Generate a Wi-Fi report: `netsh wlan show wlanreport` (needs admin)."
+      macos:
+        - "Signal and noise: hold Option and click the Wi-Fi icon (RSSI and Noise), or `system_profiler SPAirPortDataType`."
+      linux:
+        - "Signal: `iw dev <if> link` or `nmcli -f IN-USE,SSID,SIGNAL,CHAN dev wifi`."
+    owner_note: "If this is an office or shared network, tell the network owner where you sit and that the signal there is weak; they may need to add or move an access point."
+    next_steps:
+      - "Check whether many nearby networks share the same channel and change the router's channel."
+      - "Consider a mesh system or an access point closer to where you work."
+
+  - id: wifi_disconnected
+    name: Not connected to any Wi-Fi network
+    headline: "Your Wi-Fi is not connected to any network."
+    explanation: >
+      The wireless adapter is present but not associated with any access point. Wi-Fi may be switched off,
+      Airplane mode may be on, the saved network may be out of range, or the password may have changed.
+    confirm: >
+      Open the Wi-Fi menu and look at which network, if any, is connected.
+    fixes:
+      windows:
+        - "Click the network icon in the taskbar, make sure Wi-Fi is on and Airplane mode is off."
+        - "Choose your network from the list and click Connect. Enter the password if asked."
+        - "If your network isn't listed, move closer to the router or restart it."
+      macos:
+        - "Click the Wi-Fi icon in the menu bar and make sure Wi-Fi is on."
+        - "Choose your network and enter the password if asked."
+        - "If your network isn't listed, move closer to the router or restart it."
+      linux:
+        - "Open the network menu, make sure Wi-Fi is on, and choose your network."
+        - "Enter the password if asked."
+        - "If your network isn't listed, move closer to the router or restart it."
+    technical:
+      windows:
+        - "`netsh wlan show interfaces` (State: disconnected; Radio status) and `netsh wlan show networks`."
+        - "`netsh wlan connect name=\"<profile>\"`."
+      macos:
+        - "`networksetup -getairportpower en0` and `networksetup -setairportnetwork en0 <SSID> <password>`."
+      linux:
+        - "`nmcli radio wifi`, `nmcli device wifi list`, `nmcli device wifi connect <SSID> --ask`."
+    next_steps:
+      - "If the password was changed, ask whoever runs the network for the new one."
+      - "If no networks appear at all, the Wi-Fi adapter may have failed: escalate for a hardware check."
+
+  - id: dhcp_failure
+    name: No address from DHCP
+    headline: "Your device is connected but didn't get an address from the router, so it can't talk to anything."
+    explanation: >
+      The adapter has a link but no usable IPv4 address. It either has none at all or a self-assigned
+      link-local (APIPA) address in 169.254.0.0/16, which means no DHCP server answered. Causes include a
+      router whose DHCP service has crashed, an exhausted address pool, a VLAN or port problem, or a DHCP
+      server that is blocked or switched off.
+    confirm: >
+      Look at the adapter's IPv4 address: 169.254.x.x or no address confirms it.
+    fixes:
+      windows:
+        - "Unplug the network cable or turn Wi-Fi off, wait 10 seconds, and reconnect."
+        - "Restart the router by unplugging it for 30 seconds, wait two minutes, then reconnect."
+        - "Restart the computer."
+      macos:
+        - "Turn Wi-Fi off and on again, or unplug and replug the network cable."
+        - "Open System Settings > Network > your connection > Details > TCP/IP and click Renew DHCP Lease."
+        - "Restart the router by unplugging it for 30 seconds."
+      linux:
+        - "Disconnect and reconnect the network from the network menu."
+        - "Restart the router by unplugging it for 30 seconds."
+        - "Restart the computer."
+    technical:
+      windows:
+        - "`ipconfig /release` then `ipconfig /renew` (no admin needed). An 'Autoconfiguration IPv4 Address 169.254.x.x' line confirms APIPA."
+      macos:
+        - "`sudo ipconfig set en0 DHCP` or `ipconfig getpacket en0` to see whether a lease was received."
+      linux:
+        - "`nmcli device reapply <if>` or `sudo dhclient -r <if> && sudo dhclient <if>`; check `journalctl -u NetworkManager` for DHCP timeouts."
+    owner_note: "On an office or shared network, tell IT that your device gets a 169.254 address (no DHCP lease) and which wall port or Wi-Fi network you use; the DHCP pool may be full."
+    next_steps:
+      - "Check whether other devices on the same network get an address. If none do, the router's DHCP service is the problem."
+      - "As a temporary workaround a technician can set a static address, but only with an address the network owner has reserved."
+
+  - id: bad_static_config
+    name: Wrong static IP settings
+    headline: "Your device has manually entered network settings that don't match this network."
+    explanation: >
+      The adapter uses a static (manually configured) IPv4 address, and the address, subnet mask or default
+      gateway is wrong for the network it is connected to. A common case is a laptop configured for one
+      office being used elsewhere, or a gateway outside the adapter's subnet.
+    confirm: >
+      Compare the adapter's address, mask and gateway with another working device on the same network.
+    fixes:
+      windows:
+        - "Open Settings > Network & internet > your connection > Properties."
+        - "Next to IP assignment, click Edit and choose Automatic (DHCP), then Save."
+        - "Disconnect and reconnect, or restart the computer."
+      macos:
+        - "Open System Settings > Network > your connection > Details > TCP/IP."
+        - "Set Configure IPv4 to Using DHCP and click OK."
+        - "Turn the connection off and on again."
+      linux:
+        - "Open your network settings, edit the connection, and set IPv4 to Automatic (DHCP)."
+        - "Disconnect and reconnect."
+    technical:
+      windows:
+        - "Inspect: `Get-NetIPAddress -AddressFamily IPv4` (PrefixOrigin Manual) and `Get-NetRoute -DestinationPrefix 0.0.0.0/0`."
+        - "Switch to DHCP (admin): `Set-NetIPInterface -InterfaceAlias \"Ethernet\" -Dhcp Enabled`."
+      macos:
+        - "`networksetup -getinfo \"Wi-Fi\"`; switch with `sudo networksetup -setdhcp \"Wi-Fi\"`."
+      linux:
+        - "`nmcli -g ipv4.method,ipv4.addresses,ipv4.gateway connection show <name>`; `nmcli connection modify <name> ipv4.method auto`."
+    owner_note: "If this network really needs a static address, ask the network owner for the correct address, mask and gateway."
+    next_steps:
+      - "If DHCP doesn't give an address either, treat it as a DHCP problem."
+      - "Check for an IP address conflict: another device may be using the same address."
+
+  - id: gateway_down
+    name: Router or gateway unreachable
+    headline: "Your device can't reach your router. The router has probably frozen or lost power."
+    explanation: >
+      The adapter has a valid address and a default gateway, but the gateway doesn't answer. The router may
+      be hung, rebooting or switched off, or something between the device and the router (a switch, an
+      access point or a mesh node) has failed.
+    confirm: >
+      Check the router's lights. Try to open the router's admin page from another device.
+    fixes:
+      windows:
+        - "Check that the router has power and its lights are on."
+        - "Restart the router: unplug it, wait 30 seconds, plug it back in, and wait two minutes."
+        - "If there is a separate switch or Wi-Fi extender between you and the router, restart that too."
+      macos:
+        - "Check that the router has power and its lights are on."
+        - "Restart the router: unplug it, wait 30 seconds, plug it back in, and wait two minutes."
+        - "If there is a separate switch or Wi-Fi extender between you and the router, restart that too."
+      linux:
+        - "Check that the router has power and its lights are on."
+        - "Restart the router: unplug it, wait 30 seconds, plug it back in, and wait two minutes."
+        - "If there is a separate switch or Wi-Fi extender between you and the router, restart that too."
+    technical:
+      windows:
+        - "`ping <gateway>` and `arp -a` (a missing or 'incomplete' entry for the gateway means it isn't answering ARP)."
+      macos:
+        - "`ping <gateway>` and `arp -a`."
+      linux:
+        - "`ping <gateway>` and `ip neigh show` (FAILED or INCOMPLETE for the gateway)."
+    owner_note: "On an office or shared network, tell the network owner that the default gateway doesn't answer from your location."
+    next_steps:
+      - "If the router doesn't come back after a restart, it may need a factory reset or replacing."
+      - "Connect directly to the router with a cable to rule out the Wi-Fi or switch in between."
+
+  - id: upstream_down
+    name: No internet beyond the router
+    headline: "Your router is working, but it has no connection to the internet. This is usually an internet provider problem."
+    explanation: >
+      The local network is healthy (the gateway answers), but nothing beyond it is reachable: public IP
+      addresses don't answer and DNS fails. The fault is on the WAN side: the modem or ONT, the line, or the
+      internet provider.
+    confirm: >
+      Check the modem or router's internet or WAN light, and the provider's service status page from a
+      mobile phone using mobile data.
+    fixes:
+      windows:
+        - "Check the internet light on your modem or router. If it is red, orange or off, the line is down."
+        - "Restart the modem and router: unplug both, wait 30 seconds, plug in the modem first, wait two minutes, then the router."
+        - "Check your internet provider's status page or app from your phone using mobile data."
+        - "If it's still down, call your internet provider."
+      macos:
+        - "Check the internet light on your modem or router. If it is red, orange or off, the line is down."
+        - "Restart the modem and router: unplug both, wait 30 seconds, plug in the modem first, wait two minutes, then the router."
+        - "Check your internet provider's status page or app from your phone using mobile data."
+        - "If it's still down, call your internet provider."
+      linux:
+        - "Check the internet light on your modem or router. If it is red, orange or off, the line is down."
+        - "Restart the modem and router: unplug both, wait 30 seconds, plug in the modem first, wait two minutes, then the router."
+        - "Check your internet provider's status page or app from your phone using mobile data."
+        - "If it's still down, call your internet provider."
+    technical:
+      windows:
+        - "`tracert -d 1.1.1.1`: if the path stops right after the gateway, the WAN link is down."
+      macos:
+        - "`traceroute -n 1.1.1.1`."
+      linux:
+        - "`traceroute -n 1.1.1.1` or `tracepath -n 1.1.1.1`."
+    owner_note: "Tell your internet provider: 'My router is reachable but there is no internet beyond it. I have restarted the modem and router.' Give them the time it started."
+    next_steps:
+      - "Log in to the router's admin page and check the WAN or internet status for an error (PPPoE authentication, no signal)."
+      - "If the provider reports no fault, ask them to test the line to your premises."
+
+  - id: dns_failure
+    name: DNS not working
+    headline: "Your connection works, but name lookups (DNS) are failing, so websites can't be found."
+    explanation: >
+      IP connectivity to the internet works (public IP addresses answer), but DNS queries fail both through
+      the configured resolver and when sent directly to public resolvers. Something is blocking or breaking
+      DNS on this network: a router DNS proxy that has hung, a firewall rule dropping port 53, or an
+      upstream DNS outage.
+    confirm: >
+      `ping 1.1.1.1` works but `nslookup example.com` and `nslookup example.com 1.1.1.1` both time out.
+    fixes:
+      windows:
+        - "Restart the router: unplug it for 30 seconds."
+        - "Restart the computer."
+        - "If it still fails, your network may be blocking name lookups: contact whoever runs it."
+      macos:
+        - "Restart the router: unplug it for 30 seconds."
+        - "Restart the Mac."
+        - "If it still fails, your network may be blocking name lookups: contact whoever runs it."
+      linux:
+        - "Restart the router: unplug it for 30 seconds."
+        - "Restart the computer."
+        - "If it still fails, your network may be blocking name lookups: contact whoever runs it."
+    technical:
+      windows:
+        - "`Resolve-DnsName example.com` and `Resolve-DnsName example.com -Server 1.1.1.1`; `ipconfig /flushdns` clears stale cached failures."
+      macos:
+        - "`dig example.com` and `dig @1.1.1.1 example.com`; flush with `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`."
+      linux:
+        - "`dig example.com` and `dig @1.1.1.1 example.com`; `resolvectl status` and `resolvectl flush-caches`."
+    owner_note: "Tell the network owner or provider: 'IP connectivity works but all DNS queries time out, including to public resolvers.'"
+    next_steps:
+      - "Check whether the network forces DNS through a filter that has failed."
+      - "Escalate to the network owner or ISP with the test results from this report."
+
+  - id: dns_misconfigured
+    name: Device uses a wrong or dead DNS server
+    headline: "Your device is set to use a DNS server that isn't answering. Other DNS servers work fine."
+    explanation: >
+      Queries sent to the system's configured DNS server fail, while the same query sent directly to a
+      public resolver succeeds. The device or the router hands out a DNS server address that is wrong,
+      unreachable or no longer in service, often a leftover manual setting or an old VPN or office resolver.
+    confirm: >
+      `nslookup example.com` fails, while `nslookup example.com 1.1.1.1` succeeds.
+    fixes:
+      windows:
+        - "Open Settings > Network & internet > your connection > Properties."
+        - "Next to DNS server assignment, click Edit and choose Automatic (DHCP), then Save."
+        - "Disconnect and reconnect, then try again."
+        - "If DNS was already set to Automatic, restart the router: its built-in DNS service may have stopped answering."
+      macos:
+        - "Open System Settings > Network > your connection > Details > DNS."
+        - "Select any DNS server shown in black text (grey ones come from the router) and remove it with the minus (–) button, then click OK."
+        - "Turn the connection off and on again."
+        - "If no DNS servers were set by hand, restart the router: its built-in DNS service may have stopped answering."
+      linux:
+        - "Open your network settings, edit the connection, and set DNS to Automatic."
+        - "Disconnect and reconnect."
+        - "If DNS was already Automatic, restart the router: its built-in DNS service may have stopped answering."
+    technical:
+      windows:
+        - "`Get-DnsClientServerAddress -AddressFamily IPv4`; reset (admin): `Set-DnsClientServerAddress -InterfaceAlias \"Wi-Fi\" -ResetServerAddresses`."
+        - "Or set a public resolver (admin): `Set-DnsClientServerAddress -InterfaceAlias \"Wi-Fi\" -ServerAddresses 1.1.1.1,8.8.8.8`."
+      macos:
+        - "`networksetup -getdnsservers \"Wi-Fi\"`; reset with `sudo networksetup -setdnsservers \"Wi-Fi\" empty`."
+      linux:
+        - "`resolvectl status` or `cat /etc/resolv.conf`; `nmcli connection modify <name> ipv4.ignore-auto-dns no ipv4.dns \"\"`."
+    owner_note: "If the router hands out the dead DNS server, the router's DHCP settings need correcting: tell whoever manages it."
+    next_steps:
+      - "If the wrong DNS server comes from the router, set the router's DNS to automatic or to a public resolver."
+      - "Check for a disconnected VPN client that left its DNS settings behind."
+
+  - id: captive_portal
+    name: Network needs a sign-in page
+    headline: "This network needs you to sign in. Open any web page and look for the login screen."
+    explanation: >
+      The network intercepts web traffic and redirects it to a login or terms page (common on hotel, café,
+      airport and guest office Wi-Fi). Until you sign in or accept the terms, most traffic is blocked or
+      redirected, and HTTPS connections fail or show certificate warnings.
+    confirm: >
+      Open http://neverssl.com or any plain http:// address: you will be redirected to a login page.
+    fixes:
+      windows:
+        - "Open your web browser and go to http://neverssl.com (it is deliberately not secure, so the login page can appear)."
+        - "Follow the login page: accept the terms, or enter the room number, voucher or password you were given."
+        - "Once signed in, try again."
+      macos:
+        - "Open Safari and go to http://neverssl.com (it is deliberately not secure, so the login page can appear)."
+        - "Follow the login page: accept the terms, or enter the room number, voucher or password you were given."
+        - "Once signed in, try again."
+      linux:
+        - "Open your web browser and go to http://neverssl.com (it is deliberately not secure, so the login page can appear)."
+        - "Follow the login page: accept the terms, or enter the room number, voucher or password you were given."
+        - "Once signed in, try again."
+    technical:
+      windows:
+        - "Windows' own check: `http://www.msftconnecttest.com/connecttest.txt` should return exactly 'Microsoft Connect Test'."
+      macos:
+        - "Apple's check: `http://captive.apple.com/hotspot-detect.html` should return 'Success'."
+      linux:
+        - "`curl -sI http://connectivitycheck.gstatic.com/generate_204` should return 204, not a 302 redirect."
+    owner_note: "If the login page never appears, ask the front desk or network owner for the sign-in address; some portals require a voucher code."
+    next_steps:
+      - "Turn off any VPN or custom DNS setting temporarily so the portal can load, then turn it back on after signing in."
+      - "If you signed in but it stopped working, the session may have expired: sign in again."
+
+  - id: proxy_or_vpn
+    name: Proxy or VPN setting is breaking traffic
+    headline: "A proxy or VPN setting on your device is getting in the way of your connection."
+    explanation: >
+      A proxy is configured (through environment variables or the OS proxy settings), or a VPN tunnel is
+      active, and it is breaking traffic: the proxy is unreachable, the VPN has lost its connection but
+      still captures traffic, or its DNS or routing settings are wrong.
+    confirm: >
+      Disconnect the VPN or switch off the proxy setting, then test again.
+    fixes:
+      windows:
+        - "If you use a VPN app, disconnect it and try again. Reconnect afterwards if you need it."
+        - "Open Settings > Network & internet > Proxy. Turn on 'Automatically detect settings' and turn off 'Use a proxy server' unless your workplace told you to use one."
+        - "Restart the browser and try again."
+      macos:
+        - "If you use a VPN app, disconnect it and try again. Reconnect afterwards if you need it."
+        - "Open System Settings > Network > your connection > Details > Proxies, and turn off any proxy your workplace didn't ask for."
+        - "Restart the browser and try again."
+      linux:
+        - "If you use a VPN, disconnect it and try again."
+        - "Check Settings > Network > Network Proxy and set it to Off unless your workplace told you to use one."
+        - "Open a new terminal: an HTTP_PROXY variable set in an old session may still be active."
+    technical:
+      windows:
+        - "`netsh winhttp show proxy`; `reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\" /v ProxyEnable`."
+        - "`Get-NetAdapter | Where-Object InterfaceDescription -match 'VPN|TAP|WireGuard|AnyConnect'`."
+      macos:
+        - "`scutil --proxy` and `scutil --nc list`."
+      linux:
+        - "`env | grep -i proxy`; `gsettings get org.gnome.system.proxy mode`; `ip route` (default route via tun0/wg0?)."
+    owner_note: "If the proxy or VPN is required by your workplace, contact your IT department: tell them the proxy or VPN is configured but connections through it fail."
+    next_steps:
+      - "Reinstall or update the VPN client from your organisation's official source if it keeps breaking traffic."
+      - "Check for a PAC (automatic proxy configuration) script address that no longer exists."
+
+  - id: congestion
+    name: Heavy packet loss or delay
+    headline: "Your connection works, but it is losing data or is very slow to respond, so things stall or time out."
+    explanation: >
+      The path to the internet works but shows significant packet loss or high, unstable latency. Likely
+      causes are a saturated link (large downloads, backups or streaming on the same connection), a faulty
+      cable or port, or problems in the provider's network.
+    confirm: >
+      Run a longer ping (`ping -n 50 1.1.1.1` on Windows) and look at the loss percentage and time variation.
+    fixes:
+      windows:
+        - "Pause large downloads, cloud backups, game updates and video streams on this and other devices."
+        - "Restart the router: unplug it for 30 seconds."
+        - "Use a network cable instead of Wi-Fi if you can, and try a different cable."
+        - "If it continues, contact your internet provider with the loss and delay figures from this report."
+      macos:
+        - "Pause large downloads, cloud backups (including iCloud Photos) and video streams on this and other devices."
+        - "Restart the router: unplug it for 30 seconds."
+        - "Use a network cable instead of Wi-Fi if you can."
+        - "If it continues, contact your internet provider with the loss and delay figures from this report."
+      linux:
+        - "Pause large downloads, backups and video streams on this and other devices."
+        - "Restart the router: unplug it for 30 seconds."
+        - "Use a network cable instead of Wi-Fi if you can."
+        - "If it continues, contact your internet provider with the loss and delay figures from this report."
+    technical:
+      windows:
+        - "`pathping -n 1.1.1.1` shows loss per hop (takes several minutes)."
+      macos:
+        - "`ping -c 50 1.1.1.1` and `networkQuality` (built into macOS 12+)."
+      linux:
+        - "`mtr -n -c 50 1.1.1.1` shows loss per hop."
+    owner_note: "Tell your provider the packet loss percentage and latency from this report, and whether it happens at particular times of day."
+    next_steps:
+      - "Test at a quiet time (early morning) to tell congestion from a line fault."
+      - "Ask the provider to check the line for errors if loss continues when nothing else is using the connection."
+
+  - id: clock_skew
+    name: System clock is wrong
+    headline: "Your computer's clock is set to the wrong time, so secure websites refuse to connect."
+    explanation: >
+      The system clock differs from real time by more than a few minutes. TLS certificates are only valid
+      between two dates, so a wrong clock makes valid certificates look expired or not yet valid, and HTTPS
+      connections fail with certificate errors even though the network works.
+    confirm: >
+      Compare the computer's clock with a phone. Browsers show errors such as NET::ERR_CERT_DATE_INVALID.
+    fixes:
+      windows:
+        - "Open Settings > Time & language > Date & time."
+        - "Turn on 'Set time automatically' and 'Set time zone automatically', then click Sync now."
+        - "Restart the browser and try again."
+      macos:
+        - "Open System Settings > General > Date & Time."
+        - "Turn on 'Set time and date automatically'."
+        - "Restart the browser and try again."
+      linux:
+        - "Open Settings > Date & Time and turn on Automatic Date & Time."
+        - "Restart the browser and try again."
+    technical:
+      windows:
+        - "`w32tm /query /status`; resync (admin): `w32tm /resync`."
+      macos:
+        - "`sntp time.apple.com` to check the offset; `sudo sntp -sS time.apple.com` to correct it."
+      linux:
+        - "`timedatectl status` (System clock synchronized: no); enable with `timedatectl set-ntp true`."
+    next_steps:
+      - "If the clock keeps resetting after a restart, the motherboard's clock battery (CMOS) is likely flat and needs replacing."
+      - "On a domain-joined PC, a wrong clock also breaks sign-in (Kerberos allows only 5 minutes of difference): escalate to IT."
+
+  - id: site_down
+    name: Only the named site is down
+    headline: "Your internet connection is fine. The website you named isn't responding, so the problem is on their side."
+    explanation: >
+      Every general connectivity test passed, but the specific site the user named doesn't respond or
+      returns server errors. The outage, or a block, is at that site or its provider.
+    confirm: >
+      Check the site from a phone on mobile data, or on an independent status checker.
+    fixes:
+      windows:
+        - "Wait a few minutes and try again: the site may be having a temporary outage."
+        - "Check the site's status page or social media for outage news."
+        - "Make sure the address is spelled correctly."
+      macos:
+        - "Wait a few minutes and try again: the site may be having a temporary outage."
+        - "Check the site's status page or social media for outage news."
+        - "Make sure the address is spelled correctly."
+      linux:
+        - "Wait a few minutes and try again: the site may be having a temporary outage."
+        - "Check the site's status page or social media for outage news."
+        - "Make sure the address is spelled correctly."
+    owner_note: "If it is a work system, report the outage to the team that runs it, with the time and the error from this report."
+    next_steps:
+      - "If the site works on mobile data but never on this network, the network may be blocking it: ask the network owner."
+    requires: [target_site]

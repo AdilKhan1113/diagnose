@@ -1,0 +1,27 @@
+# Default prior probabilities: how often each cause is behind a "my internet isn't working" report
+# on a home or small-office network.
+#
+# These are reasoned estimates from helpdesk experience and common sense, NOT measured data.
+# They only need to be roughly right: a few strong test results outweigh any reasonable prior.
+# Values are normalised on load. Hypotheses whose `requires` are not met in a session (site_down when no
+# site was named) are removed and the rest renormalised.
+#
+# Stretch goal (M6): `diagnose` can learn per-user priors from past diagnoses (Dirichlet counts, stored
+# locally only). Those are combined with these defaults, never uploaded.
+
+priors:
+  no_fault: 0.10           # "it works now": intermittent faults and app- or account-specific problems are very common tickets
+  adapter_down: 0.05       # unplugged cables and disabled adapters: common on desktops, less on laptops
+  wifi_weak: 0.10          # the most common home complaint after "the internet is down"
+  wifi_disconnected: 0.06  # Airplane mode, Wi-Fi toggled off, changed password
+  dhcp_failure: 0.06       # router DHCP hangs and full pools happen, especially on cheap routers
+  bad_static_config: 0.02  # rare at home; mostly laptops carried between offices
+  gateway_down: 0.09       # frozen or power-cycled routers: "have you tried turning it off and on again"
+  upstream_down: 0.12      # ISP and line outages are the single most common true "internet is down"
+  dns_failure: 0.06        # router DNS proxies hang more often than people expect
+  dns_misconfigured: 0.04  # leftover manual DNS or VPN DNS settings
+  captive_portal: 0.05     # hotels, cafés, trains and guest Wi-Fi
+  proxy_or_vpn: 0.05       # broken VPN clients and stale proxy settings, mostly work laptops
+  congestion: 0.10         # "it's slow and things time out": saturated links, bad lines
+  clock_skew: 0.02         # rare, but distinctive: flat CMOS batteries, dual-boot time zone mixups
+  site_down: 0.08          # only when a site was named; "is it just me?" is a frequent question
