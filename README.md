@@ -34,7 +34,7 @@ What this shows, plainly:
 
 - Diagnose matches the accuracy of running *every* test in about **half the tests and half the time**.
 - A fixed flowchart is quicker, and on the lab's clean, textbook faults it's just as accurate. When evidence is noisy (a dropped ping, a firewall that blocks ICMP), it can't weigh one result against another, and its accuracy falls to 60%.
-- Diagnose's confidence is calibrated. When it says it is at least 90% sure, it is right **93.6%** of the time. When it isn't sure, it says so, lists its top three causes and tells you what to check by hand.
+- Diagnose's confidence is calibrated, at least in the simulator. When it says it is at least 90% sure, it is right **93.6%** of the time. When it isn't sure, it says so, lists its top three causes and tells you what to check by hand.
 - The simulator draws its cases from the same tables the model reasons with, so it flatters the model. The Fault Lab is the honest test. Both caveats are spelled out in RESULTS.md.
 
 ## Quick start
@@ -116,7 +116,7 @@ make lint
 make cov
 ```
 
-Coverage on the engine and parsers is gated at 90% in CI (currently about 97%). Other targets: `make simulate`, `make web-test`, `make e2e` and `make lab` (Linux, needs sudo). CI runs the tests on Windows, macOS and Linux, a real `diagnose run` on each, a simulator reproducibility check, the Fault Lab, and release builds (a wheel and a Windows .exe).
+Coverage on the engine and parsers is gated at 90% in CI (currently about 97%). Other targets: `make simulate`, `make web-test`, `make e2e` and `make lab` (Linux, needs sudo). CI runs the tests on Windows, macOS and Linux, a real `diagnose run` on each, a simulator reproducibility check, the web tests and the Fault Lab. Version tags also build a wheel and a Windows .exe.
 
 ## License
 
