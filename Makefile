@@ -1,5 +1,5 @@
 # Common tasks. Everything runs through uv, so no manual virtualenv is needed.
-.PHONY: install lint test cov simulate demo serve web web-test e2e lab lab-quick clean
+.PHONY: install lint test cov simulate demo serve web web-test e2e lab lab-quick dist clean
 
 install:
 	uv sync
@@ -39,6 +39,12 @@ lab:
 
 lab-quick:
 	sudo env "PATH=$(PATH)" uv run python lab/run_lab.py --repeats 1
+
+# A wheel with the web UI inside: `pipx install dist/diagnose_net-*.whl`
+dist: web
+	rm -rf diagnose/web_dist && cp -r web/dist diagnose/web_dist
+	uv build --wheel
+	rm -rf diagnose/web_dist
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov dist build web/dist diagnose/web_dist lab/out

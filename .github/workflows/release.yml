@@ -1,0 +1,67 @@
+name: Release builds
+
+# Builds the wheel (with the web UI inside) and a single-file Windows executable. Runs on version tags and
+# on demand. PyInstaller only builds for the OS it runs on, so the .exe is built on a Windows runner.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: make dist
+      - name: Install the wheel in a clean environment and run a demo
+        run: |
+          uv venv /tmp/wheeltest
+          uv pip install --python /tmp/wheeltest/bin/python dist/*.whl
+          /tmp/wheeltest/bin/diagnose run --demo hotel_wifi --json > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel
+          path: dist/*.whl
+
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Build the web UI
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - run: uv sync --locked
+      - name: PyInstaller
+        run: >
+          uv run --with pyinstaller pyinstaller --onefile --name diagnose --collect-submodules diagnose
+          --add-data "knowledge:diagnose/_data/knowledge" --add-data "config:diagnose/_data/config"
+          --add-data "diagnose/scenarios:diagnose/scenarios" --add-data "web/dist:diagnose/web_dist"
+          packaging/diagnose_entry.py
+      - name: Smoke test
+        run: |
+          dist\diagnose.exe version
+          dist\diagnose.exe run --demo hotel_wifi --json > demo.json
+          dist\diagnose.exe run --no-input --redact --report report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnose-windows
+          path: |
+            dist/diagnose.exe
+            report.md

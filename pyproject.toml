@@ -49,6 +49,8 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["diagnose"]
+# The built web UI is copied into diagnose/web_dist by `make dist` (it's git-ignored, so list it explicitly).
+artifacts = ["diagnose/web_dist/**"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "knowledge" = "diagnose/_data/knowledge"
