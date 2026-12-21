@@ -1,0 +1,5 @@
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings
+    ProxyEnable    REG_DWORD    0x0
+    ProxyServer    REG_SZ    old-proxy.corp.example:8080
+    AutoConfigURL    REG_SZ    http://wpad.corp.example/proxy.pac

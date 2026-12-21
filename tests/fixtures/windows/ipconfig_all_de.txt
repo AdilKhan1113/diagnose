@@ -1,0 +1,19 @@
+
+Windows-IP-Konfiguration
+
+   Hostname  . . . . . . . . . . . . : BUERO-PC
+   Primäres DNS-Suffix . . . . . . . :
+   Knotentyp . . . . . . . . . . . . : Hybrid
+
+Ethernet-Adapter Ethernet:
+
+   Verbindungsspezifisches DNS-Suffix: fritz.box
+   Beschreibung. . . . . . . . . . . : Intel(R) Ethernet Connection (2) I219-V
+   Physische Adresse . . . . . . . . : 30-9C-23-01-02-03
+   DHCP aktiviert. . . . . . . . . . : Nein
+   Autokonfiguration aktiviert . . . : Ja
+   IPv4-Adresse  . . . . . . . . . . : 192.168.178.40(Bevorzugt)
+   Subnetzmaske  . . . . . . . . . . : 255.255.0.0
+   Standardgateway . . . . . . . . . : 192.168.178.1
+   DNS-Server  . . . . . . . . . . . : 192.168.178.1
+   NetBIOS über TCP/IP . . . . . . . : Aktiviert

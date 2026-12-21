@@ -1,0 +1,22 @@
+
+Es ist 1 Schnittstelle auf dem System vorhanden:
+
+    Name                   : WLAN
+    Beschreibung           : Intel(R) Wireless-AC 9560 160MHz
+    GUID                   : 1a2b3c4d-1111-2222-3333-444455556666
+    Physische Adresse      : f8:ac:65:11:22:33
+    Status                 : Verbunden
+    SSID                   : FRITZ!Box 7590 XY
+    BSSID                  : 38:10:d5:aa:bb:cc
+    Netzwerktyp            : Infrastruktur
+    Funktyp                : 802.11n
+    Authentifizierung      : WPA2-Personal
+    Verschlüsselung        : CCMP
+    Verbindungsmodus       : Automatisch verbinden
+    Kanal                  : 6
+    Empfangsrate (MBit/s)  : 58.5
+    Übertragungsrate (MBit/s) : 26
+    Signal                 : 34%
+    Profil                 : FRITZ!Box 7590 XY
+
+    Status des gehosteten Netzwerks: Nicht verfügbar

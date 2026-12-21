@@ -1,0 +1,1 @@
+powershell : The term 'Get-NetAdapter' is not recognized as the name of a cmdlet, function, script file, or operable program.

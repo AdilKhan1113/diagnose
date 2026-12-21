@@ -1,0 +1,1 @@
+[{"ifindex":2,"ifname":"enp0s31f6","flags":["BROADCAST","MULTICAST","UP","LOWER_UP"],"operstate":"UP","addr_info":[{"family":"inet","local":"169.254.13.77","prefixlen":16,"broadcast":"169.254.255.255","scope":"link","label":"enp0s31f6","valid_life_time":4294967295,"preferred_life_time":4294967295}]}]

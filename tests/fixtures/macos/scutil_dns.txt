@@ -1,0 +1,15 @@
+DNS configuration
+
+resolver #1
+  search domain[0] : home
+  nameserver[0] : 192.168.0.1
+  nameserver[1] : 1.1.1.1
+  if_index : 14 (en0)
+  flags    : Request A records
+  reach    : 0x00020002 (Reachable,Directly Reachable Address)
+
+resolver #2
+  domain   : local
+  options  : mdns
+  timeout  : 5
+  nameserver[0] : 224.0.0.251

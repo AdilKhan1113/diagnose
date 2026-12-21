@@ -1,0 +1,29 @@
+
+There is 1 interface on the system:
+
+    Name                   : Wi-Fi
+    Description            : Intel(R) Wi-Fi 6 AX201 160MHz
+    GUID                   : 4b5c3c2a-1d2e-4f50-9a8b-7c6d5e4f3a2b
+    Physical address       : 3c:9c:0f:11:22:33
+    Interface type         : Primary
+    State                  : connected
+    SSID                   : Home-5G
+    AP BSSID               : a4:2b:8c:11:3e:90
+    Band                   : 5 GHz
+    Channel                : 36
+    Connected Akm-cipher   : [ akm = 00-0f-ac:02, cipher = 00-0f-ac:04 ]
+    Network type           : Infrastructure
+    Radio type             : 802.11ax
+    Authentication         : WPA2-Personal
+    Cipher                 : CCMP
+    Connection mode        : Auto Connect
+    Receive rate (Mbps)    : 960.7
+    Transmit rate (Mbps)   : 960.7
+    Signal                 : 91%
+    Rssi                   : -49
+    Profile                : Home-5G
+    QoS MSCS Configured         : 0
+    QoS Map Configured          : 0
+    QoS Map Allowed by Policy   : 0
+
+    Hosted network status  : Not available

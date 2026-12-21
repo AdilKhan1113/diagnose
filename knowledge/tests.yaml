@@ -46,8 +46,8 @@ tests:
   - id: wifi_signal
     name: Wi-Fi signal
     description: >
-      Signal strength of the active Wi-Fi connection. strong = RSSI above -67 dBm (about 60%+),
-      weak = below that; disconnected = a Wi-Fi adapter exists but is not joined to a network;
+      Signal strength of the active Wi-Fi connection. strong = RSSI of -70 dBm or better (60%+ on
+      Windows' signal scale), weak = below that; disconnected = a Wi-Fi adapter exists but is not joined to a network;
       not_wifi = no Wi-Fi adapter, or the active connection is wired.
     cost: 1.0
     outcomes: [strong, weak, disconnected, not_wifi, inconclusive]

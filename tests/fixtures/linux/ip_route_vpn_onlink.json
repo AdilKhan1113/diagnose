@@ -1,0 +1,1 @@
+[{"dst":"default","dev":"wg0","scope":"link","metric":50,"flags":[]},{"dst":"default","gateway":"192.168.1.1","dev":"wlp2s0","metric":600,"flags":[]}]

@@ -1,0 +1,6 @@
+   route to: default
+destination: default
+       mask: default
+    gateway: link#21
+  interface: utun3
+      flags: <UP,DONE,CLONING,STATIC>

@@ -22,6 +22,7 @@ dependencies = [
     "pydantic>=2.7",
     "pyyaml>=6.0",
     "numpy>=1.26",
+    "certifi>=2024.2",
     "typer>=0.12",
     "rich>=13.7",
     "fastapi>=0.111",
@@ -65,6 +66,7 @@ ignore = [
     "S603",   # subprocess without shell: that IS our safe pattern; shell=True is banned separately
     "S607",   # partial executable path: system tools (ping, ip) are resolved via PATH on purpose
     "S311",   # random is used for simulation and sampling, never for security
+    "E501",   # line length is enforced by `ruff format`; long literals and URLs it can't wrap are allowed
     "RUF001", "RUF002", "RUF003",  # we use typographic characters in user-facing text
 ]
 
@@ -85,6 +87,9 @@ ignore_missing_imports = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
+filterwarnings = [
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
 markers = [
     "network: touches the real network (deselected by default in CI unit job)",
     "slow: long-running",

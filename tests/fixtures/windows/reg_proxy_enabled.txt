@@ -1,0 +1,14 @@
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings
+    CertificateRevocation    REG_DWORD    0x1
+    DisableCachingOfSSLPages    REG_DWORD    0x0
+    IE5_UA_Backup_Flag    REG_SZ    5.0
+    PrivacyAdvanced    REG_DWORD    0x1
+    SecureProtocols    REG_DWORD    0xa80
+    User Agent    REG_SZ    Mozilla/4.0 (compatible; MSIE 8.0; Win32)
+    ZonesSecurityUpgrade    REG_BINARY    1B8C9E3F
+    ProxyEnable    REG_DWORD    0x1
+    ProxyServer    REG_SZ    10.0.0.8:3128
+    ProxyOverride    REG_SZ    <local>
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\5.0

@@ -1,0 +1,5 @@
+<dictionary> {
+  ProxyAutoConfigEnable : 1
+  ProxyAutoConfigURLString : http://wpad.corp.example/wpad.dat
+  ProxyAutoDiscoveryEnable : 1
+}

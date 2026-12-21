@@ -1,0 +1,11 @@
+
+Routenverfolgung zu 1.1.1.1 über maximal 15 Hops
+
+  1    <1 ms    <1 ms    <1 ms  192.168.178.1
+  2     8 ms     7 ms     7 ms  100.71.2.1
+  3     *        *        *     Zeitüberschreitung der Anforderung.
+  4     9 ms     9 ms     9 ms  62.155.243.10
+  5    10 ms    10 ms     9 ms  80.81.193.116
+  6     9 ms     9 ms     9 ms  1.1.1.1
+
+Ablaufverfolgung beendet.

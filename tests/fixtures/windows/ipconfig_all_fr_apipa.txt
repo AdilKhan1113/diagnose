@@ -1,0 +1,17 @@
+
+Configuration IP de Windows
+
+   Nom de l’hôte . . . . . . . . . . : PORTABLE-HOTEL
+
+Carte réseau sans fil Wi-Fi :
+
+   Suffixe DNS propre à la connexion. . . :
+   Description. . . . . . . . . . . . . . : Intel(R) Wireless-AC 9560 160MHz
+   Adresse physique . . . . . . . . . . . : F8-AC-65-11-22-33
+   DHCP activé. . . . . . . . . . . . . . : Oui
+   Configuration automatique activée. . . : Oui
+   Adresse IPv4 de configuration automatique. . : 169.254.37.102(préféré)
+   Masque de sous-réseau. . . . . . . . . : 255.255.0.0
+   Passerelle par défaut. . . . . . . . . :
+   Serveurs DNS. . .  . . . . . . . . . . : fec0:0:0:ffff::1%1
+   NetBIOS sur Tcpip. . . . . . . . . . . : Activé

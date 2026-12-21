@@ -1,0 +1,10 @@
+
+Envoi d’une requête 'Ping'  8.8.8.8 avec 32 octets de données :
+Réponse de 8.8.8.8 : octets=32 temps=14 ms TTL=117
+Réponse de 8.8.8.8 : octets=32 temps=13 ms TTL=117
+Réponse de 8.8.8.8 : octets=32 temps=15 ms TTL=117
+
+Statistiques Ping pour 8.8.8.8:
+    Paquets : envoyés = 3, reçus = 3, perdus = 0 (perte 0%),
+Durée approximative des boucles en millisecondes :
+    Minimum = 13ms, Maximum = 15ms, Moyenne = 14ms

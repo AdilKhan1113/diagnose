@@ -1,0 +1,6 @@
+{
+  "adapters": {"Name": "Ethernet", "InterfaceDescription": "Intel(R) Ethernet Connection (7) I219-LM", "Status": "Up", "MediaConnectionState": "Connected", "PhysicalMediaType": "802.3", "MacAddress": "54-BF-64-00-11-22", "ifIndex": 5, "Virtual": false, "HardwareInterface": true},
+  "addresses": {"InterfaceAlias": "Ethernet", "InterfaceIndex": 5, "IPAddress": "10.10.4.37", "PrefixLength": 24, "PrefixOrigin": "Manual", "SuffixOrigin": "Manual", "AddressState": "Preferred"},
+  "routes": {"InterfaceAlias": "Ethernet", "InterfaceIndex": 5, "NextHop": "10.10.4.1", "RouteMetric": 0},
+  "dns": {"InterfaceAlias": "Ethernet", "ServerAddresses": "10.10.0.10"}
+}

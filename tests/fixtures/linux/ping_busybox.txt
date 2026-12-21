@@ -1,0 +1,8 @@
+PING 8.8.8.8 (8.8.8.8): 56 data bytes
+64 bytes from 8.8.8.8: seq=0 ttl=117 time=12.418 ms
+64 bytes from 8.8.8.8: seq=1 ttl=117 time=11.902 ms
+64 bytes from 8.8.8.8: seq=2 ttl=117 time=12.103 ms
+
+--- 8.8.8.8 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 11.902/12.141/12.418 ms

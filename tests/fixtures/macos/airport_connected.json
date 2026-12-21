@@ -1,0 +1,26 @@
+{
+  "SPAirPortDataType" : [
+    {
+      "spairport_airport_interfaces" : [
+        {
+          "_name" : "en0",
+          "spairport_current_network_information" : {
+            "_name" : "<redacted>",
+            "spairport_network_channel" : "149 (5GHz, 80MHz)",
+            "spairport_network_phymode" : "802.11ac",
+            "spairport_network_type" : "spairport_network_type_station",
+            "spairport_security_mode" : "spairport_security_mode_wpa2_personal",
+            "spairport_signal_noise" : "-74 dBm / -93 dBm"
+          },
+          "spairport_status_information" : "spairport_status_connected",
+          "spairport_wireless_card_type" : "Wi-Fi  (0x14E4, 0x4387)"
+        },
+        {
+          "_name" : "awdl0",
+          "spairport_supported_channels" : []
+        }
+      ],
+      "spairport_software_information" : {"spairport_corewlan_version" : "16.0"}
+    }
+  ]
+}

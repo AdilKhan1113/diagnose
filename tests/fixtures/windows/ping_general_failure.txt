@@ -1,0 +1,8 @@
+
+Pinging 1.1.1.1 with 32 bytes of data:
+PING: transmit failed. General failure.
+PING: transmit failed. General failure.
+PING: transmit failed. General failure.
+
+Ping statistics for 1.1.1.1:
+    Packets: Sent = 3, Received = 0, Lost = 3 (100% loss),

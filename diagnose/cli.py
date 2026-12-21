@@ -1,14 +1,21 @@
-"""Command-line interface: `diagnose run`, `diagnose simulate`, `diagnose report`, `diagnose serve`."""
+"""Command-line interface.
+
+diagnose run        diagnose this machine's connection (or a demo scenario with --demo)
+diagnose simulate   compare strategies on synthetic cases and update docs/RESULTS.md
+diagnose report     re-render a saved JSON report as Markdown or HTML
+diagnose scenarios  list the demo scenarios
+diagnose serve      start the local web UI on 127.0.0.1
+"""
 
 from __future__ import annotations
 
-import shlex
 import sys
 from pathlib import Path
 from typing import Annotated
 
 import typer
 from rich.console import Console
+from rich.live import Live
 from rich.table import Table
 
 from diagnose import __version__
@@ -21,12 +28,164 @@ app = typer.Typer(
     help="Find out why the internet isn't working: one well-chosen test at a time.",
 )
 console = Console()
+err = Console(stderr=True)
+
+
+def _format_for(path: Path, explicit: str | None) -> str:
+    fmt = explicit or {".html": "html", ".htm": "html", ".json": "json"}.get(path.suffix.lower(), "md")
+    if fmt not in ("md", "html", "json"):
+        raise typer.BadParameter("format must be md, html or json")
+    return fmt
 
 
 @app.command()
 def version() -> None:
     """Print the version."""
     console.print(f"diagnose {__version__}")
+
+
+@app.command()
+def run(
+    target: Annotated[
+        str | None,
+        typer.Option("--target", "-t", help="A specific site that isn't working, e.g. example.com."),
+    ] = None,
+    json_out: Annotated[
+        bool, typer.Option("--json", help="Print the full report as JSON, no live view.")
+    ] = False,
+    report: Annotated[
+        Path | None, typer.Option(help="Also write a ticket report (.md, .html or .json).")
+    ] = None,
+    report_format: Annotated[
+        str | None, typer.Option("--format", help="Report format: md, html or json.")
+    ] = None,
+    allow_slow: Annotated[bool, typer.Option(help="Allow slow tests such as traceroute.")] = False,
+    redact: Annotated[
+        bool, typer.Option(help="Mask IPs, MACs, the Wi-Fi name and the hostname in output.")
+    ] = False,
+    lam: Annotated[
+        float, typer.Option("--lambda", min=0.0, help="Cost weight λ: 0 ignores test duration.")
+    ] = 1.0,
+    threshold: Annotated[
+        float, typer.Option(min=0.5, max=1.0, help="Stop when a cause reaches this.")
+    ] = 0.90,
+    budget: Annotated[float, typer.Option(min=5.0, help="Time budget in seconds.")] = 60.0,
+    demo: Annotated[str | None, typer.Option(help="Run a demo scenario instead of real tests.")] = None,
+    no_input: Annotated[bool, typer.Option(help="Never ask questions.")] = False,
+    pace: Annotated[
+        float, typer.Option(min=0.0, help="Demo only: fraction of real durations to wait.")
+    ] = 0.5,
+) -> None:
+    """Diagnose this machine's internet connection. Observes only: nothing is changed."""
+    from diagnose.cli_view import LiveView, verdict_panel
+    from diagnose.engine.session import Session
+    from diagnose.probes import get_prober
+    from diagnose.probes.base import Prober
+    from diagnose.probes.fake import FakeProber, load_scenario
+    from diagnose.report import build, render
+
+    kb = load_knowledge()
+    prober: Prober
+    if demo:
+        try:
+            scenario = load_scenario(demo)
+        except FileNotFoundError:
+            err.print(f"[red]No demo scenario called {demo!r}.[/] Try [bold]diagnose scenarios[/].")
+            raise typer.Exit(2) from None
+        prober = FakeProber(scenario, kb, pace=0.0 if json_out else pace)
+        target = target or scenario.target
+        if not json_out:
+            console.print(f"[bold]Demo:[/] {scenario.title}. [dim]{scenario.story.strip()}[/]\n")
+    else:
+        prober = get_prober()
+    interactive = sys.stdin.isatty() and sys.stdout.isatty() and not (no_input or json_out or demo)
+    if target is None and interactive:
+        target = typer.prompt(
+            "Is there a specific site that isn't working? (blank to skip)", default="", show_default=False
+        )
+    try:
+        session = Session(
+            kb,
+            prober,
+            target=target or None,
+            config=PolicyConfig(threshold=threshold, budget_s=budget, lam=lam, allow_opt_in=allow_slow),
+        )
+    except ValueError as exc:
+        err.print(f"[red]{exc}[/]")
+        raise typer.Exit(2) from None
+
+    view = LiveView()
+    if json_out:
+        for _ in session.events():
+            pass
+    elif console.is_terminal:
+        with Live(view.render(), console=console, refresh_per_second=8, transient=False) as live:
+            for ev in session.events():
+                view.feed(ev)
+                live.update(view.render())
+    else:  # plain output for logs and CI
+        for ev in session.events():
+            if ev.type == "chose":
+                console.print(f"→ {ev.reason}")
+            elif ev.type == "observed":
+                s = ev.step
+                effect = f" — {s.shift.describe()}" if s.shift else ""
+                console.print(
+                    f"  {s.index}. {s.test_name}: {s.outcome} ({s.duration:.1f} s) {s.summary}{effect}"
+                )
+    result = session.result
+    assert result is not None
+    doc = build(result, redact=redact)
+
+    if json_out:
+        sys.stdout.write(render(doc, "json"))
+    else:
+        console.print()
+        console.print(verdict_panel(doc.result))
+    if report is not None:
+        fmt = _format_for(report, report_format)
+        report.write_text(render(doc, fmt), encoding="utf-8")  # type: ignore[arg-type]
+        (err if json_out else console).print(f"Report written to [bold]{report}[/]")
+
+
+@app.command("report")
+def report_cmd(
+    source: Annotated[
+        Path, typer.Argument(help="A JSON report written by `diagnose run --json` or --report x.json.")
+    ],
+    out: Annotated[
+        Path | None, typer.Option("--out", "-o", help="Output file (.md, .html or .json).")
+    ] = None,
+    report_format: Annotated[str | None, typer.Option("--format")] = None,
+    redact: Annotated[bool, typer.Option(help="Mask personal identifiers.")] = False,
+) -> None:
+    """Re-render a saved JSON report as Markdown or HTML (optionally redacted)."""
+    from diagnose.report import ReportDoc, redact_doc, render
+
+    doc = ReportDoc.model_validate_json(source.read_text(encoding="utf-8"))
+    if redact and not doc.redacted:
+        doc = redact_doc(doc)
+    fmt = _format_for(out or Path("x.md"), report_format)
+    text = render(doc, fmt)  # type: ignore[arg-type]
+    if out:
+        out.write_text(text, encoding="utf-8")
+        console.print(f"Report written to [bold]{out}[/]")
+    else:
+        sys.stdout.write(text)
+
+
+@app.command()
+def scenarios() -> None:
+    """List the demo scenarios (run one with `diagnose run --demo <id>`)."""
+    from diagnose.probes.fake import list_scenarios
+
+    table = Table(box=None)
+    table.add_column("id", style="bold")
+    table.add_column("Title")
+    table.add_column("True cause", style="dim")
+    for s in list_scenarios():
+        table.add_row(s.id, s.title, s.truth)
+    console.print(table)
 
 
 @app.command()
@@ -38,7 +197,7 @@ def simulate(
     ] = 0.3,
     noise: Annotated[float, typer.Option(min=0.0, max=1.0, help="Chance each outcome is randomised.")] = 0.0,
     sweep: Annotated[
-        int, typer.Option(min=0, help="Cases per noise level for the robustness table (0 = skip).")
+        int, typer.Option(min=0, help="Cases per noise level in the robustness table (0 = skip).")
     ] = 2_000,
     lam: Annotated[float, typer.Option("--lambda", min=0.0, help="Cost exponent λ.")] = 1.0,
     threshold: Annotated[float, typer.Option(min=0.01, max=1.0)] = 0.90,
@@ -51,7 +210,16 @@ def simulate(
     from diagnose.sim.run import write_results
 
     kb = load_knowledge()
-    command = "diagnose simulate " + shlex.join(sys.argv[2:]) if len(sys.argv) > 2 else ""
+    command = f"diagnose simulate --cases {cases} --seed {seed}"
+    for flag, value, default in (
+        ("--p-target", p_target, 0.3),
+        ("--noise", noise, 0.0),
+        ("--sweep", sweep, 2_000),
+        ("--lambda", lam, 1.0),
+        ("--threshold", threshold, 0.90),
+    ):
+        if value != default:
+            command += f" {flag} {value}"
     with console.status(f"Simulating {cases:,} cases…"):
         result = run_simulation(
             kb,
@@ -61,7 +229,7 @@ def simulate(
             noise=noise,
             config=PolicyConfig(lam=lam, threshold=threshold),
             sweep_cases=sweep,
-            command=command.strip() or f"diagnose simulate --cases {cases} --seed {seed}",
+            command=command,
         )
     table = Table(title=f"{cases:,} cases, seed {seed}")
     for i, h in enumerate(SUMMARY_HEADER):
@@ -72,6 +240,39 @@ def simulate(
     if write:
         chart = write_results(kb, result, out)
         console.print(f"Wrote [bold]{out}[/] and [bold]{chart}[/]")
+
+
+@app.command("capture-fixtures")
+def capture_fixtures(
+    out: Annotated[Path, typer.Option("--out", "-o", help="Folder to write the raw outputs to.")] = Path(
+        "captured"
+    ),
+) -> None:
+    """Save the raw output of the read-only commands the probes use (redacted), to replace test fixtures."""
+    from diagnose.probes.capture import capture
+
+    files = capture(out)
+    console.print(f"Wrote {len(files)} files to [bold]{out}[/]. Review them before sharing.")
+
+
+@app.command()
+def serve(
+    port: Annotated[int, typer.Option(min=1024, max=65535)] = 8765,
+    open_browser: Annotated[bool, typer.Option("--open/--no-open", help="Open the browser.")] = True,
+) -> None:
+    """Start the local web UI on http://127.0.0.1 (never on other interfaces)."""
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    from diagnose.api import create_app
+
+    url = f"http://127.0.0.1:{port}/"
+    console.print(f"Diagnose web UI on [bold]{url}[/] (Ctrl+C to stop)")
+    if open_browser:
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    uvicorn.run(create_app(), host="127.0.0.1", port=port, log_level="warning")
 
 
 def main() -> None:  # entry point for the `diagnose` script

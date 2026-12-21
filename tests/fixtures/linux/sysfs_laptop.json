@@ -1,0 +1,9 @@
+{
+  "lo": {"operstate": "unknown", "carrier": "1", "type": "772", "address": "00:00:00:00:00:00", "uevent": "INTERFACE=lo\nIFINDEX=1", "wireless": false},
+  "enp0s31f6": {"operstate": "down", "carrier": "0", "type": "1", "address": "54:e1:ad:01:02:03", "uevent": "INTERFACE=enp0s31f6\nIFINDEX=2", "wireless": false},
+  "wlp2s0": {"operstate": "up", "carrier": "1", "type": "1", "address": "f8:ac:65:11:22:33", "uevent": "DEVTYPE=wlan\nINTERFACE=wlp2s0\nIFINDEX=3", "wireless": true},
+  "docker0": {"operstate": "down", "carrier": "0", "type": "1", "address": "02:42:7a:00:00:01", "uevent": "DEVTYPE=bridge\nINTERFACE=docker0\nIFINDEX=4", "wireless": false},
+  "veth1a2b3c": {"operstate": "up", "carrier": "1", "type": "1", "address": "aa:bb:cc:00:00:01", "uevent": "INTERFACE=veth1a2b3c\nIFINDEX=7", "wireless": false},
+  "wg0": {"operstate": "unknown", "carrier": "1", "type": "65534", "uevent": "DEVTYPE=wireguard\nINTERFACE=wg0\nIFINDEX=8", "wireless": false},
+  "tun0": {"operstate": "unknown", "type": "65534", "uevent": "DEVTYPE=tun\nINTERFACE=tun0\nIFINDEX=9", "wireless": false}
+}

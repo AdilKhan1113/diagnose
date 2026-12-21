@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Unit, property, parser, safety and API tests (coverage gate on engine and parsers)
+        run: >
+          uv run pytest -p no:cacheprovider
+          --cov=diagnose/engine --cov=diagnose/probes/parsers
+          --cov-report=term --cov-fail-under=90
+        env:
+          HYPOTHESIS_PROFILE: ci
+
+  smoke:
+    name: Real run on ${{ matrix.os }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      # The verdict on a CI runner doesn't matter (runners block ICMP, for one); what matters is that a real
+      # diagnosis completes on every OS and produces a valid report.
+      - name: diagnose run (real network, read-only)
+        run: uv run diagnose run --no-input --redact --json --report report.json
+      - name: Re-render the report to prove it is valid
+        run: |
+          uv run diagnose report report.json --out report.md
+          uv run diagnose report report.json --out report.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.os }}
+          path: |
+            report.json
+            report.md
+            report.html
+
+  simulate:
+    name: Simulator reproducibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run diagnose simulate --cases 2000 --seed 7 --sweep 0 --out /tmp/a.md
+      - run: uv run diagnose simulate --cases 2000 --seed 7 --sweep 0 --out /tmp/b.md
+      - name: Same seed, same numbers
+        run: diff <(sed -n '/BEGIN simulator/,/END simulator/p' /tmp/a.md) <(sed -n '/BEGIN simulator/,/END simulator/p' /tmp/b.md)

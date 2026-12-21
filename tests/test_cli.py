@@ -1,0 +1,118 @@
+"""The command-line interface (demo backend, so no network is touched)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from diagnose.cli import app
+
+runner = CliRunner()
+
+
+def test_run_demo_json():
+    res = runner.invoke(app, ["run", "--demo", "hotel_wifi", "--json"])
+    assert res.exit_code == 0, res.output
+    data = json.loads(res.stdout)
+    assert data["result"]["verdict"]["hypothesis"] == "captive_portal"
+    assert data["result"]["platform"]["backend"] == "demo"
+
+
+def test_run_demo_plain_output_and_reports(tmp_path: Path):
+    md, html, js = tmp_path / "r.md", tmp_path / "r.html", tmp_path / "r.json"
+    res = runner.invoke(app, ["run", "--demo", "router_frozen", "--pace", "0", "--report", str(md)])
+    assert res.exit_code == 0, res.output
+    assert "Checking " in res.output and "Verdict" in res.output
+    assert md.read_text().startswith("# Network diagnosis report")
+    assert (
+        runner.invoke(app, ["run", "--demo", "router_frozen", "--pace", "0", "--report", str(html)]).exit_code
+        == 0
+    )
+    assert html.read_text().startswith("<!DOCTYPE html>")
+    res = runner.invoke(app, ["run", "--demo", "router_frozen", "--json", "--redact", "--report", str(js)])
+    assert res.exit_code == 0
+    assert json.loads(js.read_text())["redacted"] is True
+
+
+def test_report_command_rerenders_and_redacts(tmp_path: Path):
+    js = tmp_path / "r.json"
+    runner.invoke(app, ["run", "--demo", "hotel_wifi", "--json", "--report", str(js)])
+    out = tmp_path / "out.html"
+    res = runner.invoke(app, ["report", str(js), "--out", str(out), "--redact"])
+    assert res.exit_code == 0, res.output
+    text = out.read_text()
+    assert "LAPTOP-7Q2M" not in text and "[HOST]" in text
+    res = runner.invoke(app, ["report", str(js)])
+    assert res.exit_code == 0 and "# Network diagnosis report" in res.stdout
+    bad = runner.invoke(app, ["report", str(js), "--format", "pdf"])
+    assert bad.exit_code != 0
+
+
+def test_scenarios_and_bad_demo():
+    res = runner.invoke(app, ["scenarios"])
+    assert res.exit_code == 0 and "hotel_wifi" in res.output
+    res = runner.invoke(app, ["run", "--demo", "nope", "--json"])
+    assert res.exit_code == 2
+
+
+def test_run_with_target_and_options():
+    res = runner.invoke(
+        app,
+        ["run", "--demo", "isp_outage", "--json", "--target", "shop.example", "--lambda", "0", "--threshold", "0.95",
+         "--budget", "30", "--allow-slow"],
+    )  # fmt: skip
+    assert res.exit_code == 0, res.output
+    data = json.loads(res.stdout)["result"]
+    assert data["target"] == "shop.example" and data["config"]["lambda"] == 0.0 and data["allow_slow"]
+    bad = runner.invoke(app, ["run", "--demo", "isp_outage", "--json", "--target", "ftp://x"])
+    assert bad.exit_code == 2
+
+
+def test_capture_fixtures(tmp_path: Path, monkeypatch):
+    from diagnose.probes import capture
+    from diagnose.probes.netguard import CommandResult
+
+    def fake(argv, timeout=10.0):
+        if argv[0] == "nmcli":
+            return CommandResult(tuple(argv), None, "", "", missing=True)
+        return CommandResult(tuple(argv), 0, "inet 192.168.1.9 SSID: Secret-Net\n", "")
+
+    monkeypatch.setattr(capture, "run_command", fake)
+    res = runner.invoke(app, ["capture-fixtures", "--out", str(tmp_path)])
+    assert res.exit_code == 0, res.output
+    files = sorted(tmp_path.iterdir())
+    assert files and all(
+        "192.168.1.9" not in f.read_text() and "Secret-Net" not in f.read_text() for f in files
+    )
+
+
+def test_version():
+    assert runner.invoke(app, ["version"]).output.startswith("diagnose ")
+
+
+def test_live_view_and_verdict_render(kb):
+    from rich.console import Console
+
+    from diagnose.cli_view import LiveView, bar, verdict_panel
+    from diagnose.engine.session import Session
+    from diagnose.probes.fake import FakeProber, load_scenario
+    from tests.test_session import _Stub
+
+    view = LiveView()
+    console = Console(record=True, width=120)
+    for ev in Session(kb, FakeProber(load_scenario("isp_outage"), kb)).events():
+        view.feed(ev)
+        console.print(view.render())
+        if ev.type == "finished":
+            console.print(verdict_panel(ev.result))
+    text = console.export_text()
+    assert "Most likely causes" in text and "running" in text and "Verdict" in text
+    assert "%" in text  # bars always carry their number
+    unsure = Session(kb, _Stub()).run()
+    console = Console(record=True, width=120)
+    console.print(verdict_panel(unsure))
+    out = console.export_text()
+    assert "not sure" in out and "Check by hand" in out
+    assert len(bar(0.5, 10).plain) == 10 and len(bar(1.0, 10).plain) == 10 and len(bar(0.0, 10).plain) == 10

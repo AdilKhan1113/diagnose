@@ -19,6 +19,7 @@ from diagnose.engine.policy import Choice, PolicyConfig, StopReason, choose_next
 from diagnose.knowledge.loader import KnowledgeBase
 from diagnose.knowledge.models import OsFamily
 from diagnose.probes.base import INCONCLUSIVE, ProbeContext, Prober, ProbeResult
+from diagnose.probes.netguard import normalise_target
 
 RULED_OUT_BELOW = 0.01
 
@@ -160,6 +161,8 @@ class Session:
         self.kb = kb
         self.prober = prober
         self.target = target.strip() if target and target.strip() else None
+        if self.target:
+            normalise_target(self.target)  # raises ValueError for anything that isn't a website address
         self.config = config or PolicyConfig()
         self.facts: frozenset[str] = frozenset({"target_site"} if self.target else ())
         self.model = kb.session_model(self.facts)

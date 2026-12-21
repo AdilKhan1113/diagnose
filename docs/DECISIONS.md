@@ -28,6 +28,19 @@ One line per decision: what was decided and why. Newest at the bottom of each se
 - Demo scenarios pin only the results that tell the story. Unpinned tests return the most likely outcome for the true cause, so a scenario file can't contradict the knowledge base by accident.
 - `subnet_sanity` costs the same as `ip_config` (0.8 s): it needs the same adapter data.
 
+- (M3) Windows probes read one PowerShell `ConvertTo-Json` snapshot (Get-NetAdapter, Get-NetIPAddress, Get-NetRoute, Get-DnsClientServerAddress), because it is identical in every display language. `ipconfig /all` and `route print` are the fallback when PowerShell is blocked.
+- (M3) Windows `ping` can't send faster than one echo per second without admin rights, so `loss_latency` runs four 5-echo pings in parallel (20 echoes in about 5 s) and merges them.
+- (M3) Windows ping replies count only if the line contains `TTL=`, which is never translated. "Destination host unreachable" replies, which Windows counts as received, are not successes.
+- (M3) "<1 ms" round trips are read as 1 ms: an upper bound, and the difference never changes an outcome.
+- (M3) Wi-Fi "strong" means −70 dBm or better (60% on Windows' linear scale, where dBm = percent/2 − 100). The tests.yaml description was updated to match.
+- (M3) A default gateway is only added to the allow-list when it is a private (RFC 1918, CGNAT or link-local) address. A "gateway" on a public address is not the user's LAN.
+- (M3) The site the user names is validated (http/https with a hostname) when the session starts, so the CLI and API reject bad input before any test runs.
+- (M3) The local API was built in M3 alongside `diagnose serve`. M5 adds only the React UI and its tests.
+- (M3) Redaction replaces IPs with stable, class-preserving pseudonyms ([private-IP-1], [APIPA-IP-1], [public-IP-1]). A redacted report can still say "gateway [private-IP-2] doesn't answer", and APIPA stays recognisable. Well-known endpoint IPs stay readable.
+- (M3) Hostname and SSID redaction matches whole words only, so a host called "PC" doesn't mangle "PCIe".
+- (M3) Ruff's E501 is disabled: `ruff format` enforces line length, and the long literals it can't wrap (URLs, fixture text, CSS) are allowed.
+- (M3) Linux fixtures are real captures where possible. Windows and macOS fixtures are reconstructed from documented formats, and `diagnose capture-fixtures` exists to replace them with real captures (tests/fixtures/README.md).
+
 ## Likelihood changes
 
 - (M1, scripted demo session) `dns_direct`: `dns_failure` row `ok` 0.07 → 0.03 and `dns_misconfigured` row `ok` 0.92 → 0.94. `dns_direct` is the only test that separates the two causes, and by definition `dns_failure` means public resolvers fail too. With the softer values, the most typical misconfigured-DNS observations could never pass 89%.
