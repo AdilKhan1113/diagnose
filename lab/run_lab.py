@@ -78,13 +78,15 @@ def make_certs() -> Path:
     ext.write_text(
         "subjectAltName=DNS:secure.lab.test,DNS:shop.lab.test,DNS:check.lab.test\n"
         "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\n"
-        "extendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\n"
+        "extendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\n",
+        encoding="utf-8",
     )
     ca_ext = certs / "ca.cnf"
     ca_ext.write_text(
         "[req]\ndistinguished_name=dn\nx509_extensions=v3\n[dn]\n[v3]\n"
         "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n"
-        "subjectKeyIdentifier=hash\n"
+        "subjectKeyIdentifier=hash\n",
+        encoding="utf-8",
     )
     run = lambda *a: subprocess.run(a, check=True, capture_output=True, cwd=certs)  # noqa: E731
     run("faketime", "-f", "-365d", "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key",
@@ -143,7 +145,11 @@ def run_scenario(scn: Scenario, endpoints: Path, repeats: int, kb: Any) -> dict[
         case = Case(0, scn.expected, scn.target, outcomes)
         tree = decision_tree(kb, case)
         bash(scn.teardown, check=False)
-        method = (OUT / "congestion_method").read_text().strip() if scn.id == "congestion" else None
+        method = (
+            (OUT / "congestion_method").read_text(encoding="utf-8").strip()
+            if scn.id == "congestion"
+            else None
+        )
         return {
             "id": scn.id,
             "expected": scn.expected,

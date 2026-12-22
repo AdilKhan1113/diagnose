@@ -51,6 +51,7 @@ One line per decision: what was decided and why. Newest at the bottom of each se
 - (M5) Demo scenarios can declare `expect_confident: false`. "Airplane mode" shows Diagnose stopping honestly at 85%, because "Wi-Fi joined to nothing, no cable link" can't say whether the machine normally uses Wi-Fi or a cable. A technician would have to ask.
 - (M5) Demo pacing waits 0.6–1.2 s per test, so the bars can be followed, never the real timeout lengths.
 - (M5) The web UI defaults to demo mode. Live mode runs the same read-only probes as the CLI, and its text says so.
+- (CI, bug fix) The CLI always writes UTF-8, even when redirected. Windows gives pipes the legacy code page (cp1252), so `diagnose run > log.txt` crashed on the first arrow and piped `--json` wasn't valid UTF-8. The first Windows CI run exposed it. A test now forces cp1252 on every OS, and a static check requires `encoding=` on every text file read and write.
 
 ## Likelihood changes
 

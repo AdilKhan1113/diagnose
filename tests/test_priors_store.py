@@ -32,7 +32,7 @@ def test_confirmations_shift_priors_by_the_dirichlet_formula(kb, tmp_path: Path)
     # Persisted and reloaded.
     again = PriorStore(path, alpha=20)
     assert again.counts == {"gateway_down": 5} and len(again.history) == 5
-    assert json.loads(path.read_text())["version"] == 1
+    assert json.loads(path.read_text(encoding="utf-8"))["version"] == 1
 
 
 def test_unknown_cause_rejected_and_reset(kb, tmp_path: Path):
@@ -48,14 +48,16 @@ def test_unknown_cause_rejected_and_reset(kb, tmp_path: Path):
 
 def test_damaged_or_foreign_files_are_ignored(kb, tmp_path: Path):
     bad = tmp_path / "bad.json"
-    bad.write_text("{not json")
+    bad.write_text("{not json", encoding="utf-8")
     assert PriorStore(bad).total == 0
     odd = tmp_path / "odd.json"
-    odd.write_text(json.dumps({"counts": {"gateway_down": 2, "old_cause": 9, "neg": -3, "str": "x"}}))
+    odd.write_text(
+        json.dumps({"counts": {"gateway_down": 2, "old_cause": 9, "neg": -3, "str": "x"}}), encoding="utf-8"
+    )
     store = PriorStore(odd)
     assert store.counts == {"gateway_down": 2, "old_cause": 9}
     pri = store.priors(kb.priors)
     assert "old_cause" not in pri and math.fsum(pri.values()) == pytest.approx(1.0)
     listy = tmp_path / "list.json"
-    listy.write_text("[1, 2]")
+    listy.write_text("[1, 2]", encoding="utf-8")
     assert PriorStore(listy).total == 0

@@ -107,15 +107,15 @@ def test_simulate_is_reproducible_and_writes_results(kb, tmp_path: Path):
     results = tmp_path / "RESULTS.md"
     replace_section(results, "lab", "lab numbers stay put")
     chart = write_results(kb, a, results)
-    text = results.read_text()
-    assert chart.exists() and chart.read_text().startswith("<svg")
+    text = results.read_text(encoding="utf-8")
+    assert chart.exists() and chart.read_text(encoding="utf-8").startswith("<svg")
     assert "<!-- BEGIN simulator -->" in text and "lab numbers stay put" in text
     assert text.index("BEGIN simulator") < text.index("BEGIN lab")  # fixed order
     assert "flatters" in text  # the honesty note is always present
     assert read_section(results, "lab") == "lab numbers stay put"
     # Regenerating replaces, not appends.
     write_results(kb, a, results)
-    assert results.read_text().count("<!-- BEGIN simulator -->") == 1
+    assert results.read_text(encoding="utf-8").count("<!-- BEGIN simulator -->") == 1
 
 
 def test_results_doc_section_rules(tmp_path: Path):
@@ -129,7 +129,9 @@ def test_results_doc_section_rules(tmp_path: Path):
     p2 = tmp_path / "R2.md"
     replace_section(p2, "lab", "lab")
     replace_section(p2, "simulator", "sim")
-    assert p2.read_text().index("BEGIN simulator") < p2.read_text().index("BEGIN lab")
+    assert p2.read_text(encoding="utf-8").index("BEGIN simulator") < p2.read_text(encoding="utf-8").index(
+        "BEGIN lab"
+    )
 
 
 def test_md_table_and_chart(kb):

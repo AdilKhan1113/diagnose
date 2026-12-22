@@ -408,12 +408,12 @@ def test_probes_only_contact_allowed_endpoints(linux_prober, net):
 def test_read_sysfs_from_a_directory_tree(tmp_path):
     eth = tmp_path / "eth0"
     eth.mkdir()
-    (eth / "operstate").write_text("up\n")
-    (eth / "carrier").write_text("1\n")
-    (eth / "type").write_text("1\n")
+    (eth / "operstate").write_text("up\n", encoding="utf-8")
+    (eth / "carrier").write_text("1\n", encoding="utf-8")
+    (eth / "type").write_text("1\n", encoding="utf-8")
     wl = tmp_path / "wlan0"
     (wl / "wireless").mkdir(parents=True)
-    (wl / "operstate").write_text("dormant\n")
+    (wl / "operstate").write_text("dormant\n", encoding="utf-8")
     snap = linux.read_sysfs(tmp_path)
     assert snap["eth0"]["operstate"] == "up" and snap["eth0"]["wireless"] is False
     assert snap["wlan0"]["wireless"] is True and "carrier" not in snap["wlan0"]

@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from diagnose.cli import app
@@ -25,15 +29,15 @@ def test_run_demo_plain_output_and_reports(tmp_path: Path):
     res = runner.invoke(app, ["run", "--demo", "router_frozen", "--pace", "0", "--report", str(md)])
     assert res.exit_code == 0, res.output
     assert "Checking " in res.output and "Verdict" in res.output
-    assert md.read_text().startswith("# Network diagnosis report")
+    assert md.read_text(encoding="utf-8").startswith("# Network diagnosis report")
     assert (
         runner.invoke(app, ["run", "--demo", "router_frozen", "--pace", "0", "--report", str(html)]).exit_code
         == 0
     )
-    assert html.read_text().startswith("<!DOCTYPE html>")
+    assert html.read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
     res = runner.invoke(app, ["run", "--demo", "router_frozen", "--json", "--redact", "--report", str(js)])
     assert res.exit_code == 0
-    assert json.loads(js.read_text())["redacted"] is True
+    assert json.loads(js.read_text(encoding="utf-8"))["redacted"] is True
 
 
 def test_report_command_rerenders_and_redacts(tmp_path: Path):
@@ -42,7 +46,7 @@ def test_report_command_rerenders_and_redacts(tmp_path: Path):
     out = tmp_path / "out.html"
     res = runner.invoke(app, ["report", str(js), "--out", str(out), "--redact"])
     assert res.exit_code == 0, res.output
-    text = out.read_text()
+    text = out.read_text(encoding="utf-8")
     assert "LAPTOP-7Q2M" not in text and "[HOST]" in text
     res = runner.invoke(app, ["report", str(js)])
     assert res.exit_code == 0 and "# Network diagnosis report" in res.stdout
@@ -84,7 +88,9 @@ def test_capture_fixtures(tmp_path: Path, monkeypatch):
     assert res.exit_code == 0, res.output
     files = sorted(tmp_path.iterdir())
     assert files and all(
-        "192.168.1.9" not in f.read_text() and "Secret-Net" not in f.read_text() for f in files
+        "192.168.1.9" not in f.read_text(encoding="utf-8")
+        and "Secret-Net" not in f.read_text(encoding="utf-8")
+        for f in files
     )
 
 
@@ -137,3 +143,20 @@ def test_learn_command_and_learned_priors_in_run(tmp_path: Path, monkeypatch):
     assert "priors learned from 1 confirmed" in res.output
     res = runner.invoke(app, ["learn", "--reset"])
     assert res.exit_code == 0 and not (tmp_path / "learned.json").exists()
+
+
+@pytest.mark.parametrize("extra", [["--json"], ["--pace", "0"]], ids=["json", "plain"])
+def test_redirected_output_is_utf8_even_with_a_legacy_code_page(extra):
+    """Windows gives pipes cp1252, which can't encode the arrows in the output. Forced here on every OS."""
+    proc = subprocess.run(
+        [sys.executable, "-m", "diagnose", "run", "--demo", "hotel_wifi", *extra],
+        capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr.decode("utf-8", "replace")
+    text = proc.stdout.decode("utf-8")  # raises if the output isn't UTF-8
+    if "--json" in extra:
+        assert json.loads(text)["result"]["verdict"]["hypothesis"] == "captive_portal"
+    else:
+        assert "→" in text

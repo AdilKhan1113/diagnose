@@ -9,6 +9,7 @@ diagnose serve      start the local web UI on 127.0.0.1
 
 from __future__ import annotations
 
+import io
 import sys
 from pathlib import Path
 from typing import Annotated
@@ -342,7 +343,19 @@ def serve(
     uvicorn.run(create_app(), host="127.0.0.1", port=port, log_level="warning")
 
 
+def _force_utf8_output() -> None:
+    """Write UTF-8 even when output is redirected.
+
+    On Windows, a pipe or file gets the legacy code page (cp1252), which can't encode characters such as the
+    arrows and bars in the live view: `diagnose run > log.txt` would crash, and `--json` would not be UTF-8.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main() -> None:  # entry point for the `diagnose` script
+    _force_utf8_output()
     app()
 
 

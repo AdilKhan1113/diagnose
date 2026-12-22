@@ -46,6 +46,18 @@ def test_no_shell_true_and_no_os_system(path: Path):
                 )
 
 
+@pytest.mark.parametrize(
+    "path", [*_python_files(), *sorted(Path(__file__).parent.glob("*.py"))], ids=lambda p: p.name
+)
+def test_text_files_always_name_their_encoding(path: Path):
+    """Without encoding=, Windows reads and writes cp1252, which breaks on the first arrow or umlaut."""
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), filename=str(path))):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", None) in ("read_text", "write_text"):
+            assert any(kw.arg == "encoding" for kw in node.keywords), (
+                f"{path}:{node.lineno}: name the encoding"
+            )
+
+
 READ_ONLY_TOOLS = {
     "ip", "ping", "traceroute", "iw", "nmcli", "resolvectl", "gsettings",  # Linux
     "powershell", "ipconfig", "route", "netsh", "reg", "tracert",  # Windows
