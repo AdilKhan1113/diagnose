@@ -9,10 +9,15 @@ import type { Meta } from "./types";
 
 type Mode = "demo" | "live";
 
+/** The desktop app opens on "This computer" (?mode=live); the web page starts on the safe demo. */
+function initialMode(): Mode {
+  return new URLSearchParams(window.location.search).get("mode") === "live" ? "live" : "demo";
+}
+
 export function App() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [metaError, setMetaError] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("demo");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [scenario, setScenario] = useState<string | null>(null);
   const [target, setTarget] = useState("");
   const [allowSlow, setAllowSlow] = useState(false);
@@ -31,11 +36,13 @@ export function App() {
 
   const running = state.status === "running";
 
-  // When a run starts, bring the live results into view (instantly if the user prefers reduced motion).
+  // Bring the live results into view when a run starts, and the verdict when it's done (instantly if the user
+  // prefers reduced motion).
   useEffect(() => {
-    if (state.status !== "running") return;
+    const target = { running: "run-title", done: "verdict-title" }[state.status as "running" | "done"];
+    if (!target) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    document.getElementById("run-title")?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    document.getElementById(target)?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }, [state.status, state.sessionId]);
 
   async function start() {
@@ -151,7 +158,7 @@ export function App() {
         </section>
 
         {state.status !== "idle" && (
-          <section className="run" aria-labelledby="run-title">
+          <section className={`run${running ? " is-running" : ""}`} aria-labelledby="run-title">
             <h2 id="run-title">Most likely causes</h2>
             <BeliefBars belief={state.belief} highlight={top?.id ?? null} />
             <div className="visually-hidden" aria-live="polite">

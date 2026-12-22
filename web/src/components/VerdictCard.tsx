@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchReport } from "../api";
 import type { SessionResult } from "../types";
 import { BeliefBars } from "./BeliefBars";
@@ -15,9 +15,25 @@ export function VerdictCard({ result, sessionId, truthName = null }: Props) {
   const [redact, setRedact] = useState(true);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
+  // Safari and the macOS app only allow copying during the click itself, so the text has to be there already.
+  const ready = useRef<{ key: string; text: string } | null>(null);
+  const reportKey = `${sessionId}:${redact}`;
+  useEffect(() => {
+    let current = true;
+    fetchReport(sessionId, "md", redact)
+      .then((text) => {
+        if (current) ready.current = { key: reportKey, text };
+      })
+      .catch(() => {}); // the click tries again and reports a failure
+    return () => {
+      current = false;
+    };
+  }, [sessionId, redact, reportKey]);
+
   async function copyReport() {
     try {
-      const text = await fetchReport(sessionId, "md", redact);
+      const text =
+        ready.current?.key === reportKey ? ready.current.text : await fetchReport(sessionId, "md", redact);
       await navigator.clipboard.writeText(text);
       setCopyState("copied");
     } catch {

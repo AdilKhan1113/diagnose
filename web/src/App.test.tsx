@@ -70,6 +70,13 @@ describe("App", () => {
     expect(es.readyState).toBe(2);
   });
 
+  it("opens on this computer when the desktop app asks for it", async () => {
+    window.history.replaceState(null, "", "/?mode=live");
+    render(<App />);
+    expect(await screen.findByRole("radio", { name: /This computer/ })).toBeChecked();
+    window.history.replaceState(null, "", "/");
+  });
+
   it("switches to live mode with a site field and the read-only promise", async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -37,6 +37,10 @@ from diagnose.config import Endpoints
 USER_AGENT = f"Diagnose/{__version__} (network troubleshooting)"
 
 
+# Windows opens a console window for every command started by a windowed app. This flag stops that.
+NO_WINDOW: int = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
 class DisallowedEndpointError(PermissionError):
     """A probe tried to contact something outside the allow-list. This is a bug, never a user error."""
 
@@ -257,6 +261,7 @@ def run_command(argv: Sequence[str], timeout: float = 10.0) -> CommandResult:
             env=env,
             stdin=subprocess.DEVNULL,
             check=False,
+            creationflags=NO_WINDOW,
         )
     except subprocess.TimeoutExpired as exc:
         out = exc.stdout if isinstance(exc.stdout, bytes) else b""

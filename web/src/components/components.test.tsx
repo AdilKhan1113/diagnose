@@ -69,6 +69,18 @@ describe("VerdictCard", () => {
     vi.unstubAllGlobals();
   });
 
+  it("copies during the click itself, without waiting for a download (Safari, macOS app)", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("# Ready before the click")));
+    render(<VerdictCard result={result} sessionId="abc" />);
+    await new Promise((r) => setTimeout(r, 20)); // the report is fetched as soon as the verdict shows
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    screen.getByRole("button", { name: "Copy ticket report" }).click();
+    expect(writeText).toHaveBeenCalledWith("# Ready before the click"); // synchronously: no await in between
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Report copied"));
+    vi.unstubAllGlobals();
+  });
+
   it("shows the honest version when not confident", () => {
     const unsure = {
       ...result,

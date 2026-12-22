@@ -5,6 +5,7 @@ diagnose simulate   compare strategies on synthetic cases and update docs/RESULT
 diagnose report     re-render a saved JSON report as Markdown or HTML
 diagnose scenarios  list the demo scenarios
 diagnose serve      start the local web UI on 127.0.0.1
+diagnose app        open the UI in its own window
 """
 
 from __future__ import annotations
@@ -341,6 +342,14 @@ def serve(
     if open_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     uvicorn.run(create_app(), host="127.0.0.1", port=port, log_level="warning")
+
+
+@app.command("app")
+def desktop_app() -> None:
+    """Open Diagnose in its own window (or in the browser if a window isn't available)."""
+    from diagnose.desktop import run_app
+
+    run_app()
 
 
 def _force_utf8_output() -> None:

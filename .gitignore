@@ -18,4 +18,5 @@ web/playwright-report/
 diagnose/web_dist/
 lab/out/
 *.spec
+!packaging/*.spec
 *.tsbuildinfo

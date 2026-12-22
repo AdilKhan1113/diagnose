@@ -32,6 +32,9 @@ dependencies = [
 [project.scripts]
 diagnose = "diagnose.cli:main"
 
+[project.optional-dependencies]
+desktop = ["pywebview>=5.3"]
+
 [dependency-groups]
 dev = [
     "pytest>=8.2",
@@ -85,6 +88,10 @@ plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 module = ["dns.*"]
 ignore_missing_imports = false
+
+[[tool.mypy.overrides]]
+module = ["webview", "webview.*"]  # only installed with the "desktop" extra
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

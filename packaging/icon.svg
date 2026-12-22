@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Probability bars with one clear winner: the idea of the app in one picture. -->
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="#1d63b3"/>
+  <rect x="224" y="284" width="576" height="112" rx="40" fill="#ffffff"/>
+  <rect x="224" y="456" width="300" height="112" rx="40" fill="#ffffff" fill-opacity="0.55"/>
+  <rect x="224" y="628" width="150" height="112" rx="40" fill="#ffffff" fill-opacity="0.3"/>
+</svg>
