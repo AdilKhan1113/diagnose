@@ -18,8 +18,8 @@ All numbers come from [`docs/RESULTS.md`](docs/RESULTS.md), which the code write
 | | Diagnose | Fixed checklist | Helpdesk flowchart |
 |---|---:|---:|---:|
 | Correct verdicts | **42 / 42** | 14 / 14 | 14 / 14 |
-| Tests per diagnosis | **6.5** | 13.1 | 5.6 |
-| Seconds per diagnosis | **6.0** | 10.7 | 3.3 |
+| Tests per diagnosis | **6.4** | 13.1 | 5.6 |
+| Seconds per diagnosis | **5.7** | 10.5 | 3.1 |
 
 **Simulator:** 10,000 synthetic cases (seed 42) with noisy, realistic evidence.
 

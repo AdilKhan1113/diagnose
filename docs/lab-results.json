@@ -2,8 +2,8 @@
   "meta": {
     "repeats": 3,
     "command": "make lab (python lab/run_lab.py --repeats 3)",
-    "date": "2026-12-21",
-    "platform": "Linux 6.18.44-fc-v3140"
+    "date": "2026-12-22",
+    "platform": "Linux 6.18.44-fc-v4990"
   },
   "results": [
     {
@@ -18,8 +18,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 4,
-          "seconds": 5.0442516989996875,
-          "wall_seconds": 6.689985756000169,
+          "seconds": 5.054457485000285,
+          "wall_seconds": 6.807926769999995,
           "trace": [
             {
               "test": "link_status",
@@ -43,7 +43,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 5.04,
+              "seconds": 5.05,
               "top": [
                 [
                   "upstream_down",
@@ -106,8 +106,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 4,
-          "seconds": 5.027559785998164,
-          "wall_seconds": 6.630013091999899,
+          "seconds": 5.059271869999975,
+          "wall_seconds": 6.7543541970001115,
           "trace": [
             {
               "test": "link_status",
@@ -131,7 +131,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 5.03,
+              "seconds": 5.06,
               "top": [
                 [
                   "upstream_down",
@@ -194,8 +194,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 4,
-          "seconds": 5.027264520000244,
-          "wall_seconds": 6.706626142000459,
+          "seconds": 5.057159445000025,
+          "wall_seconds": 6.808431914000039,
           "trace": [
             {
               "test": "link_status",
@@ -219,7 +219,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 5.03,
+              "seconds": 5.06,
               "top": [
                 [
                   "upstream_down",
@@ -283,8 +283,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 14.230319985002097,
-        "wall_seconds": 15.79377102000035,
+        "seconds": 14.241405005999923,
+        "wall_seconds": 15.927689981999947,
         "trace": [
           {
             "test": "link_status",
@@ -308,7 +308,7 @@
           {
             "test": "clock_check",
             "outcome": "inconclusive",
-            "seconds": 5.03,
+            "seconds": 5.04,
             "top": [
               [
                 "upstream_down",
@@ -554,7 +554,7 @@
         "verdict": "bad_static_config",
         "correct": true,
         "tests": 2,
-        "seconds": 8.499999967170879e-05
+        "seconds": 0.00011245800010328821
       },
       "note": null
     },
@@ -570,8 +570,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 7,
-          "seconds": 11.036662674998297,
-          "wall_seconds": 11.457549855000252,
+          "seconds": 10.466376254999886,
+          "wall_seconds": 11.161625816999958,
           "trace": [
             {
               "test": "link_status",
@@ -595,7 +595,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 5.03,
+              "seconds": 5.05,
               "top": [
                 [
                   "upstream_down",
@@ -652,7 +652,7 @@
             {
               "test": "ping_gateway",
               "outcome": "fail",
-              "seconds": 2.0,
+              "seconds": 1.41,
               "top": [
                 [
                   "gateway_down",
@@ -715,8 +715,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 7,
-          "seconds": 11.03676526900017,
-          "wall_seconds": 11.441457155000535,
+          "seconds": 10.469020068999953,
+          "wall_seconds": 11.182755883000027,
           "trace": [
             {
               "test": "link_status",
@@ -740,7 +740,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 5.03,
+              "seconds": 5.05,
               "top": [
                 [
                   "upstream_down",
@@ -797,7 +797,7 @@
             {
               "test": "ping_gateway",
               "outcome": "fail",
-              "seconds": 2.0,
+              "seconds": 1.41,
               "top": [
                 [
                   "gateway_down",
@@ -860,8 +860,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 7,
-          "seconds": 11.03782310799943,
-          "wall_seconds": 11.444205146000058,
+          "seconds": 10.470299234999857,
+          "wall_seconds": 11.071863033,
           "trace": [
             {
               "test": "link_status",
@@ -885,7 +885,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 5.03,
+              "seconds": 5.05,
               "top": [
                 [
                   "upstream_down",
@@ -942,7 +942,7 @@
             {
               "test": "ping_gateway",
               "outcome": "fail",
-              "seconds": 2.0,
+              "seconds": 1.41,
               "top": [
                 [
                   "gateway_down",
@@ -1006,8 +1006,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 29.05032112400022,
-        "wall_seconds": 29.458484318000046,
+        "seconds": 26.776948117999837,
+        "wall_seconds": 27.726294048,
         "trace": [
           {
             "test": "link_status",
@@ -1031,7 +1031,7 @@
           {
             "test": "clock_check",
             "outcome": "inconclusive",
-            "seconds": 5.03,
+            "seconds": 5.06,
             "top": [
               [
                 "upstream_down",
@@ -1088,7 +1088,7 @@
           {
             "test": "ping_gateway",
             "outcome": "fail",
-            "seconds": 2.0,
+            "seconds": 1.41,
             "top": [
               [
                 "gateway_down",
@@ -1145,7 +1145,7 @@
           {
             "test": "proxy_check",
             "outcome": "none",
-            "seconds": 0.0,
+            "seconds": 0.01,
             "top": [
               [
                 "bad_static_config",
@@ -1164,7 +1164,7 @@
           {
             "test": "ping_public_ip",
             "outcome": "fail",
-            "seconds": 2.01,
+            "seconds": 1.42,
             "top": [
               [
                 "bad_static_config",
@@ -1240,7 +1240,7 @@
           {
             "test": "loss_latency",
             "outcome": "inconclusive",
-            "seconds": 6.0,
+            "seconds": 4.88,
             "top": [
               [
                 "bad_static_config",
@@ -1277,7 +1277,7 @@
         "verdict": "bad_static_config",
         "correct": true,
         "tests": 4,
-        "seconds": 2.003048743000363
+        "seconds": 1.4109488339997824
       },
       "note": null
     },
@@ -1293,8 +1293,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 4,
-          "seconds": 0.03971570200064889,
-          "wall_seconds": 0.4843592709994482,
+          "seconds": 0.06575907299998107,
+          "wall_seconds": 0.7135990659999152,
           "trace": [
             {
               "test": "link_status",
@@ -1318,7 +1318,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.03,
+              "seconds": 0.06,
               "top": [
                 [
                   "no_fault",
@@ -1381,8 +1381,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 4,
-          "seconds": 0.04043962600007944,
-          "wall_seconds": 0.6045051339997372,
+          "seconds": 0.07596222500023941,
+          "wall_seconds": 0.7120470600000317,
           "trace": [
             {
               "test": "link_status",
@@ -1406,7 +1406,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.03,
+              "seconds": 0.07,
               "top": [
                 [
                   "no_fault",
@@ -1469,8 +1469,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 4,
-          "seconds": 0.046856814000420854,
-          "wall_seconds": 0.5803754389999085,
+          "seconds": 0.065936671000145,
+          "wall_seconds": 0.7937527420001516,
           "trace": [
             {
               "test": "link_status",
@@ -1494,7 +1494,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.04,
+              "seconds": 0.06,
               "top": [
                 [
                   "no_fault",
@@ -1558,8 +1558,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 12.474528249998002,
-        "wall_seconds": 13.026438503000463,
+        "seconds": 10.781151080999962,
+        "wall_seconds": 11.3497057149998,
         "trace": [
           {
             "test": "link_status",
@@ -1583,7 +1583,7 @@
           {
             "test": "clock_check",
             "outcome": "ok",
-            "seconds": 0.04,
+            "seconds": 0.06,
             "top": [
               [
                 "no_fault",
@@ -1697,7 +1697,7 @@
           {
             "test": "ping_public_ip",
             "outcome": "fail",
-            "seconds": 2.0,
+            "seconds": 1.41,
             "top": [
               [
                 "captive_portal",
@@ -1773,7 +1773,7 @@
           {
             "test": "loss_latency",
             "outcome": "inconclusive",
-            "seconds": 6.0,
+            "seconds": 4.88,
             "top": [
               [
                 "captive_portal",
@@ -1829,7 +1829,7 @@
         "verdict": "captive_portal",
         "correct": true,
         "tests": 5,
-        "seconds": 2.4180126809987996
+        "seconds": 1.8245802380001805
       },
       "note": null
     },
@@ -1845,8 +1845,96 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 4,
-          "seconds": 0.043571456999416114,
-          "wall_seconds": 0.4796498949999659,
+          "seconds": 0.07184774300003482,
+          "wall_seconds": 0.722496910000018,
+          "trace": [
+            {
+              "test": "link_status",
+              "outcome": "up",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.15
+                ],
+                [
+                  "no_fault",
+                  0.125
+                ],
+                [
+                  "congestion",
+                  0.123
+                ]
+              ]
+            },
+            {
+              "test": "clock_check",
+              "outcome": "skewed",
+              "seconds": 0.06,
+              "top": [
+                [
+                  "clock_skew",
+                  0.591
+                ],
+                [
+                  "no_fault",
+                  0.067
+                ],
+                [
+                  "congestion",
+                  0.066
+                ]
+              ]
+            },
+            {
+              "test": "captive_check",
+              "outcome": "clean",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "clock_skew",
+                  0.775
+                ],
+                [
+                  "no_fault",
+                  0.088
+                ],
+                [
+                  "congestion",
+                  0.07
+                ]
+              ]
+            },
+            {
+              "test": "https_check",
+              "outcome": "tls_error",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "clock_skew",
+                  0.992
+                ],
+                [
+                  "congestion",
+                  0.002
+                ],
+                [
+                  "wifi_weak",
+                  0.002
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "verdict": "clock_skew",
+          "correct": true,
+          "confidence": 0.9919177366499299,
+          "confident": true,
+          "stop_reason": "confident",
+          "tests": 4,
+          "seconds": 0.0491678650000722,
+          "wall_seconds": 0.6692297439999493,
           "trace": [
             {
               "test": "link_status",
@@ -1933,8 +2021,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 4,
-          "seconds": 0.04132675700020627,
-          "wall_seconds": 0.5385890960005781,
+          "seconds": 0.0515750519998619,
+          "wall_seconds": 0.687023790000012,
           "trace": [
             {
               "test": "link_status",
@@ -1958,95 +2046,7 @@
             {
               "test": "clock_check",
               "outcome": "skewed",
-              "seconds": 0.04,
-              "top": [
-                [
-                  "clock_skew",
-                  0.591
-                ],
-                [
-                  "no_fault",
-                  0.067
-                ],
-                [
-                  "congestion",
-                  0.066
-                ]
-              ]
-            },
-            {
-              "test": "captive_check",
-              "outcome": "clean",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "clock_skew",
-                  0.775
-                ],
-                [
-                  "no_fault",
-                  0.088
-                ],
-                [
-                  "congestion",
-                  0.07
-                ]
-              ]
-            },
-            {
-              "test": "https_check",
-              "outcome": "tls_error",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "clock_skew",
-                  0.992
-                ],
-                [
-                  "congestion",
-                  0.002
-                ],
-                [
-                  "wifi_weak",
-                  0.002
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "verdict": "clock_skew",
-          "correct": true,
-          "confidence": 0.9919177366499299,
-          "confident": true,
-          "stop_reason": "confident",
-          "tests": 4,
-          "seconds": 0.04189993000090908,
-          "wall_seconds": 0.484754301999601,
-          "trace": [
-            {
-              "test": "link_status",
-              "outcome": "up",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.15
-                ],
-                [
-                  "no_fault",
-                  0.125
-                ],
-                [
-                  "congestion",
-                  0.123
-                ]
-              ]
-            },
-            {
-              "test": "clock_check",
-              "outcome": "skewed",
-              "seconds": 0.04,
+              "seconds": 0.05,
               "top": [
                 [
                   "clock_skew",
@@ -2106,12 +2106,12 @@
       "checklist": {
         "verdict": "clock_skew",
         "correct": true,
-        "confidence": 0.9962500699369979,
+        "confidence": 0.9949939352077377,
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 4.76221564500247,
-        "wall_seconds": 5.3241328199992495,
+        "seconds": 4.777636860000484,
+        "wall_seconds": 5.515777769000124,
         "trace": [
           {
             "test": "link_status",
@@ -2135,7 +2135,7 @@
           {
             "test": "clock_check",
             "outcome": "skewed",
-            "seconds": 0.04,
+            "seconds": 0.06,
             "top": [
               [
                 "clock_skew",
@@ -2249,7 +2249,7 @@
           {
             "test": "loss_latency",
             "outcome": "inconclusive",
-            "seconds": 3.89,
+            "seconds": 3.88,
             "top": [
               [
                 "clock_skew",
@@ -2287,7 +2287,7 @@
           {
             "test": "ping_public_ip",
             "outcome": "ok",
-            "seconds": 0.41,
+            "seconds": 0.42,
             "top": [
               [
                 "clock_skew",
@@ -2324,20 +2324,20 @@
           },
           {
             "test": "ping_gateway",
-            "outcome": "ok",
+            "outcome": "inconclusive",
             "seconds": 0.41,
             "top": [
               [
                 "clock_skew",
-                0.996
-              ],
-              [
-                "no_fault",
-                0.001
+                0.995
               ],
               [
                 "captive_portal",
-                0.001
+                0.002
+              ],
+              [
+                "congestion",
+                0.002
               ]
             ]
           },
@@ -2348,15 +2348,15 @@
             "top": [
               [
                 "clock_skew",
-                0.996
-              ],
-              [
-                "no_fault",
-                0.001
+                0.995
               ],
               [
                 "captive_portal",
-                0.001
+                0.002
+              ],
+              [
+                "congestion",
+                0.002
               ]
             ]
           }
@@ -2374,14 +2374,14 @@
         "dns_direct": "ok",
         "ping_public_ip": "ok",
         "ip_config": "dhcp_ok",
-        "ping_gateway": "ok",
+        "ping_gateway": "inconclusive",
         "subnet_sanity": "ok"
       },
       "tree": {
         "verdict": "clock_skew",
         "correct": true,
         "tests": 8,
-        "seconds": 0.8672797190019992
+        "seconds": 0.8965337930003443
       },
       "note": null
     },
@@ -2397,8 +2397,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 6,
-          "seconds": 7.274277792998873,
-          "wall_seconds": 7.847854455999368,
+          "seconds": 4.553700565000099,
+          "wall_seconds": 5.129443138999932,
           "trace": [
             {
               "test": "link_status",
@@ -2422,7 +2422,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.26,
+              "seconds": 0.05,
               "top": [
                 [
                   "no_fault",
@@ -2441,7 +2441,7 @@
             {
               "test": "captive_check",
               "outcome": "clean",
-              "seconds": 1.01,
+              "seconds": 0.0,
               "top": [
                 [
                   "no_fault",
@@ -2498,7 +2498,7 @@
             {
               "test": "loss_latency",
               "outcome": "bad",
-              "seconds": 6.0,
+              "seconds": 4.5,
               "top": [
                 [
                   "congestion",
@@ -2519,214 +2519,12 @@
         {
           "verdict": "congestion",
           "correct": true,
-          "confidence": 0.9465750528382442,
-          "confident": true,
-          "stop_reason": "confident",
-          "tests": 10,
-          "seconds": 12.556508771000154,
-          "wall_seconds": 13.008830995000608,
-          "trace": [
-            {
-              "test": "link_status",
-              "outcome": "up",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.15
-                ],
-                [
-                  "no_fault",
-                  0.125
-                ],
-                [
-                  "congestion",
-                  0.123
-                ]
-              ]
-            },
-            {
-              "test": "clock_check",
-              "outcome": "inconclusive",
-              "seconds": 4.05,
-              "top": [
-                [
-                  "upstream_down",
-                  0.241
-                ],
-                [
-                  "gateway_down",
-                  0.165
-                ],
-                [
-                  "dhcp_failure",
-                  0.122
-                ]
-              ]
-            },
-            {
-              "test": "ip_config",
-              "outcome": "dhcp_ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.304
-                ],
-                [
-                  "gateway_down",
-                  0.184
-                ],
-                [
-                  "dns_failure",
-                  0.147
-                ]
-              ]
-            },
-            {
-              "test": "dns_direct",
-              "outcome": "ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_misconfigured",
-                  0.272
-                ],
-                [
-                  "proxy_or_vpn",
-                  0.229
-                ],
-                [
-                  "wifi_weak",
-                  0.171
-                ]
-              ]
-            },
-            {
-              "test": "proxy_check",
-              "outcome": "none",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_misconfigured",
-                  0.329
-                ],
-                [
-                  "wifi_weak",
-                  0.223
-                ],
-                [
-                  "congestion",
-                  0.197
-                ]
-              ]
-            },
-            {
-              "test": "dns_system",
-              "outcome": "ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "wifi_weak",
-                  0.298
-                ],
-                [
-                  "congestion",
-                  0.286
-                ],
-                [
-                  "captive_portal",
-                  0.17
-                ]
-              ]
-            },
-            {
-              "test": "captive_check",
-              "outcome": "clean",
-              "seconds": 1.24,
-              "top": [
-                [
-                  "congestion",
-                  0.405
-                ],
-                [
-                  "wifi_weak",
-                  0.323
-                ],
-                [
-                  "no_fault",
-                  0.183
-                ]
-              ]
-            },
-            {
-              "test": "wifi_signal",
-              "outcome": "not_wifi",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "congestion",
-                  0.585
-                ],
-                [
-                  "no_fault",
-                  0.255
-                ],
-                [
-                  "clock_skew",
-                  0.083
-                ]
-              ]
-            },
-            {
-              "test": "https_check",
-              "outcome": "ok",
-              "seconds": 1.26,
-              "top": [
-                [
-                  "congestion",
-                  0.615
-                ],
-                [
-                  "no_fault",
-                  0.34
-                ],
-                [
-                  "wifi_weak",
-                  0.028
-                ]
-              ]
-            },
-            {
-              "test": "loss_latency",
-              "outcome": "bad",
-              "seconds": 6.0,
-              "top": [
-                [
-                  "congestion",
-                  0.947
-                ],
-                [
-                  "wifi_weak",
-                  0.032
-                ],
-                [
-                  "no_fault",
-                  0.02
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "verdict": "congestion",
-          "correct": true,
           "confidence": 0.880759744128867,
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 6,
-          "seconds": 6.2427321390032375,
-          "wall_seconds": 6.717407518000073,
+          "seconds": 5.844116657999848,
+          "wall_seconds": 6.5959906079999655,
           "trace": [
             {
               "test": "link_status",
@@ -2750,7 +2548,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.03,
+              "seconds": 0.27,
               "top": [
                 [
                   "no_fault",
@@ -2769,7 +2567,7 @@
             {
               "test": "captive_check",
               "outcome": "clean",
-              "seconds": 0.2,
+              "seconds": 1.03,
               "top": [
                 [
                   "no_fault",
@@ -2826,7 +2624,133 @@
             {
               "test": "loss_latency",
               "outcome": "bad",
-              "seconds": 6.0,
+              "seconds": 4.54,
+              "top": [
+                [
+                  "congestion",
+                  0.881
+                ],
+                [
+                  "no_fault",
+                  0.086
+                ],
+                [
+                  "wifi_weak",
+                  0.027
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "verdict": "congestion",
+          "correct": true,
+          "confidence": 0.880759744128867,
+          "confident": false,
+          "stop_reason": "no_informative_test",
+          "tests": 6,
+          "seconds": 4.594247145999816,
+          "wall_seconds": 5.351790488999995,
+          "trace": [
+            {
+              "test": "link_status",
+              "outcome": "up",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.15
+                ],
+                [
+                  "no_fault",
+                  0.125
+                ],
+                [
+                  "congestion",
+                  0.123
+                ]
+              ]
+            },
+            {
+              "test": "clock_check",
+              "outcome": "ok",
+              "seconds": 0.06,
+              "top": [
+                [
+                  "no_fault",
+                  0.32
+                ],
+                [
+                  "congestion",
+                  0.26
+                ],
+                [
+                  "wifi_weak",
+                  0.211
+                ]
+              ]
+            },
+            {
+              "test": "captive_check",
+              "outcome": "clean",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "no_fault",
+                  0.472
+                ],
+                [
+                  "congestion",
+                  0.31
+                ],
+                [
+                  "wifi_weak",
+                  0.192
+                ]
+              ]
+            },
+            {
+              "test": "wifi_signal",
+              "outcome": "not_wifi",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "no_fault",
+                  0.565
+                ],
+                [
+                  "congestion",
+                  0.386
+                ],
+                [
+                  "wifi_weak",
+                  0.018
+                ]
+              ]
+            },
+            {
+              "test": "dns_system",
+              "outcome": "ok",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "no_fault",
+                  0.688
+                ],
+                [
+                  "congestion",
+                  0.271
+                ],
+                [
+                  "proxy_or_vpn",
+                  0.013
+                ]
+              ]
+            },
+            {
+              "test": "loss_latency",
+              "outcome": "bad",
+              "seconds": 4.53,
               "top": [
                 [
                   "congestion",
@@ -2852,8 +2776,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 10.923421973001496,
-        "wall_seconds": 11.434622337999826,
+        "seconds": 10.47699265199958,
+        "wall_seconds": 11.062733508000065,
         "trace": [
           {
             "test": "link_status",
@@ -2877,7 +2801,7 @@
           {
             "test": "clock_check",
             "outcome": "ok",
-            "seconds": 1.04,
+            "seconds": 1.05,
             "top": [
               [
                 "no_fault",
@@ -2896,7 +2820,7 @@
           {
             "test": "captive_check",
             "outcome": "clean",
-            "seconds": 0.83,
+            "seconds": 3.07,
             "top": [
               [
                 "no_fault",
@@ -2953,7 +2877,7 @@
           {
             "test": "loss_latency",
             "outcome": "bad",
-            "seconds": 6.0,
+            "seconds": 4.48,
             "top": [
               [
                 "congestion",
@@ -2972,7 +2896,7 @@
           {
             "test": "https_check",
             "outcome": "ok",
-            "seconds": 1.29,
+            "seconds": 0.05,
             "top": [
               [
                 "congestion",
@@ -3029,7 +2953,7 @@
           {
             "test": "ping_public_ip",
             "outcome": "ok",
-            "seconds": 1.34,
+            "seconds": 1.41,
             "top": [
               [
                 "congestion",
@@ -3123,7 +3047,7 @@
         "verdict": "congestion",
         "correct": true,
         "tests": 9,
-        "seconds": 9.878976706001595
+        "seconds": 9.416034441999955
       },
       "note": "congestion: iptables random loss + delayed echo responder (no netem in this kernel)"
     },
@@ -3139,8 +3063,115 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 5,
-          "seconds": 0.04093642000134423,
-          "wall_seconds": 0.4850997499997902,
+          "seconds": 0.045558817000028284,
+          "wall_seconds": 0.7090515089998917,
+          "trace": [
+            {
+              "test": "link_status",
+              "outcome": "up",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.15
+                ],
+                [
+                  "no_fault",
+                  0.125
+                ],
+                [
+                  "congestion",
+                  0.123
+                ]
+              ]
+            },
+            {
+              "test": "clock_check",
+              "outcome": "inconclusive",
+              "seconds": 0.05,
+              "top": [
+                [
+                  "upstream_down",
+                  0.241
+                ],
+                [
+                  "gateway_down",
+                  0.165
+                ],
+                [
+                  "dhcp_failure",
+                  0.122
+                ]
+              ]
+            },
+            {
+              "test": "ip_config",
+              "outcome": "none",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dhcp_failure",
+                  0.801
+                ],
+                [
+                  "wifi_disconnected",
+                  0.06
+                ],
+                [
+                  "gateway_down",
+                  0.041
+                ]
+              ]
+            },
+            {
+              "test": "subnet_sanity",
+              "outcome": "inconclusive",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dhcp_failure",
+                  0.898
+                ],
+                [
+                  "wifi_disconnected",
+                  0.067
+                ],
+                [
+                  "adapter_down",
+                  0.018
+                ]
+              ]
+            },
+            {
+              "test": "wifi_signal",
+              "outcome": "not_wifi",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dhcp_failure",
+                  0.921
+                ],
+                [
+                  "adapter_down",
+                  0.047
+                ],
+                [
+                  "wifi_disconnected",
+                  0.013
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "verdict": "dhcp_failure",
+          "correct": true,
+          "confidence": 0.9211198071269309,
+          "confident": true,
+          "stop_reason": "confident",
+          "tests": 5,
+          "seconds": 0.04216406999989886,
+          "wall_seconds": 0.6209370229998967,
           "trace": [
             {
               "test": "link_status",
@@ -3246,8 +3277,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 5,
-          "seconds": 0.02790959199955978,
-          "wall_seconds": 0.44915724499969656,
+          "seconds": 0.05763297500016051,
+          "wall_seconds": 0.7967295010000726,
           "trace": [
             {
               "test": "link_status",
@@ -3271,114 +3302,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 0.03,
-              "top": [
-                [
-                  "upstream_down",
-                  0.241
-                ],
-                [
-                  "gateway_down",
-                  0.165
-                ],
-                [
-                  "dhcp_failure",
-                  0.122
-                ]
-              ]
-            },
-            {
-              "test": "ip_config",
-              "outcome": "none",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dhcp_failure",
-                  0.801
-                ],
-                [
-                  "wifi_disconnected",
-                  0.06
-                ],
-                [
-                  "gateway_down",
-                  0.041
-                ]
-              ]
-            },
-            {
-              "test": "subnet_sanity",
-              "outcome": "inconclusive",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dhcp_failure",
-                  0.898
-                ],
-                [
-                  "wifi_disconnected",
-                  0.067
-                ],
-                [
-                  "adapter_down",
-                  0.018
-                ]
-              ]
-            },
-            {
-              "test": "wifi_signal",
-              "outcome": "not_wifi",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dhcp_failure",
-                  0.921
-                ],
-                [
-                  "adapter_down",
-                  0.047
-                ],
-                [
-                  "wifi_disconnected",
-                  0.013
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "verdict": "dhcp_failure",
-          "correct": true,
-          "confidence": 0.9211198071269309,
-          "confident": true,
-          "stop_reason": "confident",
-          "tests": 5,
-          "seconds": 0.028512815999420127,
-          "wall_seconds": 0.4356940249999752,
-          "trace": [
-            {
-              "test": "link_status",
-              "outcome": "up",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.15
-                ],
-                [
-                  "no_fault",
-                  0.125
-                ],
-                [
-                  "congestion",
-                  0.123
-                ]
-              ]
-            },
-            {
-              "test": "clock_check",
-              "outcome": "inconclusive",
-              "seconds": 0.03,
+              "seconds": 0.06,
               "top": [
                 [
                   "upstream_down",
@@ -3461,8 +3385,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 0.045985920999555674,
-        "wall_seconds": 0.5442633709999427,
+        "seconds": 0.06758713499993974,
+        "wall_seconds": 0.7752473890000147,
         "trace": [
           {
             "test": "link_status",
@@ -3486,7 +3410,7 @@
           {
             "test": "clock_check",
             "outcome": "inconclusive",
-            "seconds": 0.03,
+            "seconds": 0.06,
             "top": [
               [
                 "upstream_down",
@@ -3732,7 +3656,7 @@
         "verdict": "dhcp_failure",
         "correct": true,
         "tests": 2,
-        "seconds": 3.399700108275283e-05
+        "seconds": 3.4735000099317404e-05
       },
       "note": null
     },
@@ -3748,8 +3672,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 6,
-          "seconds": 0.030724264000127732,
-          "wall_seconds": 0.5505793379998067,
+          "seconds": 0.04863274499984982,
+          "wall_seconds": 0.7327956409999388,
           "trace": [
             {
               "test": "link_status",
@@ -3773,7 +3697,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 0.03,
+              "seconds": 0.05,
               "top": [
                 [
                   "upstream_down",
@@ -3874,8 +3798,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 6,
-          "seconds": 0.03201178000017535,
-          "wall_seconds": 0.48181956999997055,
+          "seconds": 0.05338226699996085,
+          "wall_seconds": 0.5908067989998926,
           "trace": [
             {
               "test": "link_status",
@@ -3899,7 +3823,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 0.03,
+              "seconds": 0.05,
               "top": [
                 [
                   "upstream_down",
@@ -4000,8 +3924,8 @@
           "confident": false,
           "stop_reason": "no_informative_test",
           "tests": 6,
-          "seconds": 0.04170410800088575,
-          "wall_seconds": 0.6361278470003526,
+          "seconds": 0.0597781640001358,
+          "wall_seconds": 0.744242093999901,
           "trace": [
             {
               "test": "link_status",
@@ -4025,7 +3949,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 0.04,
+              "seconds": 0.06,
               "top": [
                 [
                   "upstream_down",
@@ -4127,8 +4051,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 0.05773178000072221,
-        "wall_seconds": 0.6781349890006823,
+        "seconds": 0.07509820300037973,
+        "wall_seconds": 0.865565709999828,
         "trace": [
           {
             "test": "link_status",
@@ -4152,7 +4076,7 @@
           {
             "test": "clock_check",
             "outcome": "inconclusive",
-            "seconds": 0.05,
+            "seconds": 0.06,
             "top": [
               [
                 "upstream_down",
@@ -4398,7 +4322,7 @@
         "verdict": "dhcp_failure",
         "correct": true,
         "tests": 2,
-        "seconds": 0.00013758899967797333
+        "seconds": 0.00012799799992535554
       },
       "note": null
     },
@@ -4414,374 +4338,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 9,
-          "seconds": 23.745009608000146,
-          "wall_seconds": 25.38347575899934,
-          "trace": [
-            {
-              "test": "link_status",
-              "outcome": "up",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.15
-                ],
-                [
-                  "no_fault",
-                  0.125
-                ],
-                [
-                  "congestion",
-                  0.123
-                ]
-              ]
-            },
-            {
-              "test": "clock_check",
-              "outcome": "inconclusive",
-              "seconds": 5.03,
-              "top": [
-                [
-                  "upstream_down",
-                  0.241
-                ],
-                [
-                  "gateway_down",
-                  0.165
-                ],
-                [
-                  "dhcp_failure",
-                  0.122
-                ]
-              ]
-            },
-            {
-              "test": "ip_config",
-              "outcome": "dhcp_ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.304
-                ],
-                [
-                  "gateway_down",
-                  0.184
-                ],
-                [
-                  "dns_failure",
-                  0.147
-                ]
-              ]
-            },
-            {
-              "test": "dns_direct",
-              "outcome": "fail",
-              "seconds": 4.01,
-              "top": [
-                [
-                  "upstream_down",
-                  0.414
-                ],
-                [
-                  "gateway_down",
-                  0.256
-                ],
-                [
-                  "dns_failure",
-                  0.202
-                ]
-              ]
-            },
-            {
-              "test": "ping_gateway",
-              "outcome": "ok",
-              "seconds": 0.41,
-              "top": [
-                [
-                  "upstream_down",
-                  0.571
-                ],
-                [
-                  "dns_failure",
-                  0.279
-                ],
-                [
-                  "proxy_or_vpn",
-                  0.051
-                ]
-              ]
-            },
-            {
-              "test": "ping_public_ip",
-              "outcome": "ok",
-              "seconds": 0.42,
-              "top": [
-                [
-                  "dns_failure",
-                  0.703
-                ],
-                [
-                  "proxy_or_vpn",
-                  0.102
-                ],
-                [
-                  "upstream_down",
-                  0.065
-                ]
-              ]
-            },
-            {
-              "test": "proxy_check",
-              "outcome": "none",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_failure",
-                  0.778
-                ],
-                [
-                  "upstream_down",
-                  0.072
-                ],
-                [
-                  "wifi_weak",
-                  0.053
-                ]
-              ]
-            },
-            {
-              "test": "dns_system",
-              "outcome": "fail",
-              "seconds": 10.0,
-              "top": [
-                [
-                  "dns_failure",
-                  0.872
-                ],
-                [
-                  "upstream_down",
-                  0.08
-                ],
-                [
-                  "dns_misconfigured",
-                  0.019
-                ]
-              ]
-            },
-            {
-              "test": "loss_latency",
-              "outcome": "good",
-              "seconds": 3.88,
-              "top": [
-                [
-                  "dns_failure",
-                  0.97
-                ],
-                [
-                  "dns_misconfigured",
-                  0.021
-                ],
-                [
-                  "upstream_down",
-                  0.002
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "verdict": "dns_failure",
-          "correct": true,
-          "confidence": 0.9701573884751687,
-          "confident": true,
-          "stop_reason": "confident",
-          "tests": 9,
-          "seconds": 23.75786618800157,
-          "wall_seconds": 25.584295145000397,
-          "trace": [
-            {
-              "test": "link_status",
-              "outcome": "up",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.15
-                ],
-                [
-                  "no_fault",
-                  0.125
-                ],
-                [
-                  "congestion",
-                  0.123
-                ]
-              ]
-            },
-            {
-              "test": "clock_check",
-              "outcome": "inconclusive",
-              "seconds": 5.05,
-              "top": [
-                [
-                  "upstream_down",
-                  0.241
-                ],
-                [
-                  "gateway_down",
-                  0.165
-                ],
-                [
-                  "dhcp_failure",
-                  0.122
-                ]
-              ]
-            },
-            {
-              "test": "ip_config",
-              "outcome": "dhcp_ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.304
-                ],
-                [
-                  "gateway_down",
-                  0.184
-                ],
-                [
-                  "dns_failure",
-                  0.147
-                ]
-              ]
-            },
-            {
-              "test": "dns_direct",
-              "outcome": "fail",
-              "seconds": 4.01,
-              "top": [
-                [
-                  "upstream_down",
-                  0.414
-                ],
-                [
-                  "gateway_down",
-                  0.256
-                ],
-                [
-                  "dns_failure",
-                  0.202
-                ]
-              ]
-            },
-            {
-              "test": "ping_gateway",
-              "outcome": "ok",
-              "seconds": 0.41,
-              "top": [
-                [
-                  "upstream_down",
-                  0.571
-                ],
-                [
-                  "dns_failure",
-                  0.279
-                ],
-                [
-                  "proxy_or_vpn",
-                  0.051
-                ]
-              ]
-            },
-            {
-              "test": "ping_public_ip",
-              "outcome": "ok",
-              "seconds": 0.41,
-              "top": [
-                [
-                  "dns_failure",
-                  0.703
-                ],
-                [
-                  "proxy_or_vpn",
-                  0.102
-                ],
-                [
-                  "upstream_down",
-                  0.065
-                ]
-              ]
-            },
-            {
-              "test": "proxy_check",
-              "outcome": "none",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_failure",
-                  0.778
-                ],
-                [
-                  "upstream_down",
-                  0.072
-                ],
-                [
-                  "wifi_weak",
-                  0.053
-                ]
-              ]
-            },
-            {
-              "test": "dns_system",
-              "outcome": "fail",
-              "seconds": 10.0,
-              "top": [
-                [
-                  "dns_failure",
-                  0.872
-                ],
-                [
-                  "upstream_down",
-                  0.08
-                ],
-                [
-                  "dns_misconfigured",
-                  0.019
-                ]
-              ]
-            },
-            {
-              "test": "loss_latency",
-              "outcome": "good",
-              "seconds": 3.88,
-              "top": [
-                [
-                  "dns_failure",
-                  0.97
-                ],
-                [
-                  "dns_misconfigured",
-                  0.021
-                ],
-                [
-                  "upstream_down",
-                  0.002
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "verdict": "dns_failure",
-          "correct": true,
-          "confidence": 0.9701573884751687,
-          "confident": true,
-          "stop_reason": "confident",
-          "tests": 9,
-          "seconds": 23.74587556500046,
-          "wall_seconds": 25.36411765699995,
+          "seconds": 23.756133043999625,
+          "wall_seconds": 25.489555595000184,
           "trace": [
             {
               "test": "link_status",
@@ -4955,6 +4513,372 @@
               ]
             }
           ]
+        },
+        {
+          "verdict": "dns_failure",
+          "correct": true,
+          "confidence": 0.9701573884751687,
+          "confident": true,
+          "stop_reason": "confident",
+          "tests": 9,
+          "seconds": 23.773716146000197,
+          "wall_seconds": 25.646512549999898,
+          "trace": [
+            {
+              "test": "link_status",
+              "outcome": "up",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.15
+                ],
+                [
+                  "no_fault",
+                  0.125
+                ],
+                [
+                  "congestion",
+                  0.123
+                ]
+              ]
+            },
+            {
+              "test": "clock_check",
+              "outcome": "inconclusive",
+              "seconds": 5.06,
+              "top": [
+                [
+                  "upstream_down",
+                  0.241
+                ],
+                [
+                  "gateway_down",
+                  0.165
+                ],
+                [
+                  "dhcp_failure",
+                  0.122
+                ]
+              ]
+            },
+            {
+              "test": "ip_config",
+              "outcome": "dhcp_ok",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.304
+                ],
+                [
+                  "gateway_down",
+                  0.184
+                ],
+                [
+                  "dns_failure",
+                  0.147
+                ]
+              ]
+            },
+            {
+              "test": "dns_direct",
+              "outcome": "fail",
+              "seconds": 4.01,
+              "top": [
+                [
+                  "upstream_down",
+                  0.414
+                ],
+                [
+                  "gateway_down",
+                  0.256
+                ],
+                [
+                  "dns_failure",
+                  0.202
+                ]
+              ]
+            },
+            {
+              "test": "ping_gateway",
+              "outcome": "ok",
+              "seconds": 0.41,
+              "top": [
+                [
+                  "upstream_down",
+                  0.571
+                ],
+                [
+                  "dns_failure",
+                  0.279
+                ],
+                [
+                  "proxy_or_vpn",
+                  0.051
+                ]
+              ]
+            },
+            {
+              "test": "ping_public_ip",
+              "outcome": "ok",
+              "seconds": 0.41,
+              "top": [
+                [
+                  "dns_failure",
+                  0.703
+                ],
+                [
+                  "proxy_or_vpn",
+                  0.102
+                ],
+                [
+                  "upstream_down",
+                  0.065
+                ]
+              ]
+            },
+            {
+              "test": "proxy_check",
+              "outcome": "none",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dns_failure",
+                  0.778
+                ],
+                [
+                  "upstream_down",
+                  0.072
+                ],
+                [
+                  "wifi_weak",
+                  0.053
+                ]
+              ]
+            },
+            {
+              "test": "dns_system",
+              "outcome": "fail",
+              "seconds": 10.0,
+              "top": [
+                [
+                  "dns_failure",
+                  0.872
+                ],
+                [
+                  "upstream_down",
+                  0.08
+                ],
+                [
+                  "dns_misconfigured",
+                  0.019
+                ]
+              ]
+            },
+            {
+              "test": "loss_latency",
+              "outcome": "good",
+              "seconds": 3.88,
+              "top": [
+                [
+                  "dns_failure",
+                  0.97
+                ],
+                [
+                  "dns_misconfigured",
+                  0.021
+                ],
+                [
+                  "upstream_down",
+                  0.002
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "verdict": "dns_failure",
+          "correct": true,
+          "confidence": 0.9701573884751687,
+          "confident": true,
+          "stop_reason": "confident",
+          "tests": 9,
+          "seconds": 23.761411030999852,
+          "wall_seconds": 25.713539243000014,
+          "trace": [
+            {
+              "test": "link_status",
+              "outcome": "up",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.15
+                ],
+                [
+                  "no_fault",
+                  0.125
+                ],
+                [
+                  "congestion",
+                  0.123
+                ]
+              ]
+            },
+            {
+              "test": "clock_check",
+              "outcome": "inconclusive",
+              "seconds": 5.06,
+              "top": [
+                [
+                  "upstream_down",
+                  0.241
+                ],
+                [
+                  "gateway_down",
+                  0.165
+                ],
+                [
+                  "dhcp_failure",
+                  0.122
+                ]
+              ]
+            },
+            {
+              "test": "ip_config",
+              "outcome": "dhcp_ok",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.304
+                ],
+                [
+                  "gateway_down",
+                  0.184
+                ],
+                [
+                  "dns_failure",
+                  0.147
+                ]
+              ]
+            },
+            {
+              "test": "dns_direct",
+              "outcome": "fail",
+              "seconds": 4.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.414
+                ],
+                [
+                  "gateway_down",
+                  0.256
+                ],
+                [
+                  "dns_failure",
+                  0.202
+                ]
+              ]
+            },
+            {
+              "test": "ping_gateway",
+              "outcome": "ok",
+              "seconds": 0.41,
+              "top": [
+                [
+                  "upstream_down",
+                  0.571
+                ],
+                [
+                  "dns_failure",
+                  0.279
+                ],
+                [
+                  "proxy_or_vpn",
+                  0.051
+                ]
+              ]
+            },
+            {
+              "test": "ping_public_ip",
+              "outcome": "ok",
+              "seconds": 0.41,
+              "top": [
+                [
+                  "dns_failure",
+                  0.703
+                ],
+                [
+                  "proxy_or_vpn",
+                  0.102
+                ],
+                [
+                  "upstream_down",
+                  0.065
+                ]
+              ]
+            },
+            {
+              "test": "proxy_check",
+              "outcome": "none",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dns_failure",
+                  0.778
+                ],
+                [
+                  "upstream_down",
+                  0.072
+                ],
+                [
+                  "wifi_weak",
+                  0.053
+                ]
+              ]
+            },
+            {
+              "test": "dns_system",
+              "outcome": "fail",
+              "seconds": 10.0,
+              "top": [
+                [
+                  "dns_failure",
+                  0.872
+                ],
+                [
+                  "upstream_down",
+                  0.08
+                ],
+                [
+                  "dns_misconfigured",
+                  0.019
+                ]
+              ]
+            },
+            {
+              "test": "loss_latency",
+              "outcome": "good",
+              "seconds": 3.88,
+              "top": [
+                [
+                  "dns_failure",
+                  0.97
+                ],
+                [
+                  "dns_misconfigured",
+                  0.021
+                ],
+                [
+                  "upstream_down",
+                  0.002
+                ]
+              ]
+            }
+          ]
         }
       ],
       "checklist": {
@@ -4964,8 +4888,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 23.737436976000936,
-        "wall_seconds": 25.315029205000428,
+        "seconds": 23.77217942899938,
+        "wall_seconds": 25.702485086000024,
         "trace": [
           {
             "test": "link_status",
@@ -4989,7 +4913,7 @@
           {
             "test": "clock_check",
             "outcome": "inconclusive",
-            "seconds": 5.03,
+            "seconds": 5.06,
             "top": [
               [
                 "upstream_down",
@@ -5235,7 +5159,7 @@
         "verdict": "dns_failure",
         "correct": true,
         "tests": 6,
-        "seconds": 14.827631988001485
+        "seconds": 14.826467141999728
       },
       "note": null
     },
@@ -5251,8 +5175,191 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 9,
-          "seconds": 0.4535565489986766,
-          "wall_seconds": 1.0055179520004458,
+          "seconds": 0.46027763500023866,
+          "wall_seconds": 1.0608410069999081,
+          "trace": [
+            {
+              "test": "link_status",
+              "outcome": "up",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.15
+                ],
+                [
+                  "no_fault",
+                  0.125
+                ],
+                [
+                  "congestion",
+                  0.123
+                ]
+              ]
+            },
+            {
+              "test": "clock_check",
+              "outcome": "inconclusive",
+              "seconds": 0.05,
+              "top": [
+                [
+                  "upstream_down",
+                  0.241
+                ],
+                [
+                  "gateway_down",
+                  0.165
+                ],
+                [
+                  "dhcp_failure",
+                  0.122
+                ]
+              ]
+            },
+            {
+              "test": "ip_config",
+              "outcome": "dhcp_ok",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.304
+                ],
+                [
+                  "gateway_down",
+                  0.184
+                ],
+                [
+                  "dns_failure",
+                  0.147
+                ]
+              ]
+            },
+            {
+              "test": "dns_direct",
+              "outcome": "ok",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dns_misconfigured",
+                  0.272
+                ],
+                [
+                  "proxy_or_vpn",
+                  0.229
+                ],
+                [
+                  "wifi_weak",
+                  0.171
+                ]
+              ]
+            },
+            {
+              "test": "proxy_check",
+              "outcome": "none",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dns_misconfigured",
+                  0.329
+                ],
+                [
+                  "wifi_weak",
+                  0.223
+                ],
+                [
+                  "congestion",
+                  0.197
+                ]
+              ]
+            },
+            {
+              "test": "dns_system",
+              "outcome": "fail",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dns_misconfigured",
+                  0.622
+                ],
+                [
+                  "wifi_weak",
+                  0.113
+                ],
+                [
+                  "upstream_down",
+                  0.106
+                ]
+              ]
+            },
+            {
+              "test": "wifi_signal",
+              "outcome": "not_wifi",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dns_misconfigured",
+                  0.706
+                ],
+                [
+                  "upstream_down",
+                  0.12
+                ],
+                [
+                  "congestion",
+                  0.045
+                ]
+              ]
+            },
+            {
+              "test": "ping_public_ip",
+              "outcome": "ok",
+              "seconds": 0.41,
+              "top": [
+                [
+                  "dns_misconfigured",
+                  0.855
+                ],
+                [
+                  "dns_failure",
+                  0.054
+                ],
+                [
+                  "congestion",
+                  0.053
+                ]
+              ]
+            },
+            {
+              "test": "captive_check",
+              "outcome": "fail",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dns_misconfigured",
+                  0.909
+                ],
+                [
+                  "dns_failure",
+                  0.057
+                ],
+                [
+                  "congestion",
+                  0.013
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "verdict": "dns_misconfigured",
+          "correct": true,
+          "confidence": 0.9089962457902481,
+          "confident": true,
+          "stop_reason": "confident",
+          "tests": 9,
+          "seconds": 0.4588243709999915,
+          "wall_seconds": 1.1598121580000225,
           "trace": [
             {
               "test": "link_status",
@@ -5434,8 +5541,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 9,
-          "seconds": 0.44292099899939785,
-          "wall_seconds": 0.83939146099965,
+          "seconds": 0.4685917599997538,
+          "wall_seconds": 1.1788967380000486,
           "trace": [
             {
               "test": "link_status",
@@ -5459,190 +5566,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 0.03,
-              "top": [
-                [
-                  "upstream_down",
-                  0.241
-                ],
-                [
-                  "gateway_down",
-                  0.165
-                ],
-                [
-                  "dhcp_failure",
-                  0.122
-                ]
-              ]
-            },
-            {
-              "test": "ip_config",
-              "outcome": "dhcp_ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.304
-                ],
-                [
-                  "gateway_down",
-                  0.184
-                ],
-                [
-                  "dns_failure",
-                  0.147
-                ]
-              ]
-            },
-            {
-              "test": "dns_direct",
-              "outcome": "ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_misconfigured",
-                  0.272
-                ],
-                [
-                  "proxy_or_vpn",
-                  0.229
-                ],
-                [
-                  "wifi_weak",
-                  0.171
-                ]
-              ]
-            },
-            {
-              "test": "proxy_check",
-              "outcome": "none",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_misconfigured",
-                  0.329
-                ],
-                [
-                  "wifi_weak",
-                  0.223
-                ],
-                [
-                  "congestion",
-                  0.197
-                ]
-              ]
-            },
-            {
-              "test": "dns_system",
-              "outcome": "fail",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_misconfigured",
-                  0.622
-                ],
-                [
-                  "wifi_weak",
-                  0.113
-                ],
-                [
-                  "upstream_down",
-                  0.106
-                ]
-              ]
-            },
-            {
-              "test": "wifi_signal",
-              "outcome": "not_wifi",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_misconfigured",
-                  0.706
-                ],
-                [
-                  "upstream_down",
-                  0.12
-                ],
-                [
-                  "congestion",
-                  0.045
-                ]
-              ]
-            },
-            {
-              "test": "ping_public_ip",
-              "outcome": "ok",
-              "seconds": 0.41,
-              "top": [
-                [
-                  "dns_misconfigured",
-                  0.855
-                ],
-                [
-                  "dns_failure",
-                  0.054
-                ],
-                [
-                  "congestion",
-                  0.053
-                ]
-              ]
-            },
-            {
-              "test": "captive_check",
-              "outcome": "fail",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_misconfigured",
-                  0.909
-                ],
-                [
-                  "dns_failure",
-                  0.057
-                ],
-                [
-                  "congestion",
-                  0.013
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "verdict": "dns_misconfigured",
-          "correct": true,
-          "confidence": 0.9089962457902481,
-          "confident": true,
-          "stop_reason": "confident",
-          "tests": 9,
-          "seconds": 0.4438420370033782,
-          "wall_seconds": 0.8319306409994169,
-          "trace": [
-            {
-              "test": "link_status",
-              "outcome": "up",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.15
-                ],
-                [
-                  "no_fault",
-                  0.125
-                ],
-                [
-                  "congestion",
-                  0.123
-                ]
-              ]
-            },
-            {
-              "test": "clock_check",
-              "outcome": "inconclusive",
-              "seconds": 0.03,
+              "seconds": 0.05,
               "top": [
                 [
                   "upstream_down",
@@ -5801,8 +5725,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 4.748171616001855,
-        "wall_seconds": 5.266487029999553,
+        "seconds": 4.776421273000324,
+        "wall_seconds": 5.483053360999975,
         "trace": [
           {
             "test": "link_status",
@@ -5826,7 +5750,7 @@
           {
             "test": "clock_check",
             "outcome": "inconclusive",
-            "seconds": 0.04,
+            "seconds": 0.07,
             "top": [
               [
                 "upstream_down",
@@ -6072,7 +5996,7 @@
         "verdict": "dns_misconfigured",
         "correct": true,
         "tests": 6,
-        "seconds": 0.820749178999904
+        "seconds": 0.8229691930000627
       },
       "note": null
     },
@@ -6088,8 +6012,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 8,
-          "seconds": 21.319098933000532,
-          "wall_seconds": 21.755183159999433,
+          "seconds": 20.741402795000113,
+          "wall_seconds": 21.49153559299998,
           "trace": [
             {
               "test": "link_status",
@@ -6113,7 +6037,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 5.03,
+              "seconds": 5.05,
               "top": [
                 [
                   "upstream_down",
@@ -6170,7 +6094,7 @@
             {
               "test": "ping_gateway",
               "outcome": "fail",
-              "seconds": 1.07,
+              "seconds": 1.06,
               "top": [
                 [
                   "gateway_down",
@@ -6227,7 +6151,7 @@
             {
               "test": "ping_public_ip",
               "outcome": "fail",
-              "seconds": 2.0,
+              "seconds": 1.41,
               "top": [
                 [
                   "gateway_down",
@@ -6252,8 +6176,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 8,
-          "seconds": 19.886153927000123,
-          "wall_seconds": 20.39773297999909,
+          "seconds": 20.309795029000043,
+          "wall_seconds": 20.977110962000097,
           "trace": [
             {
               "test": "link_status",
@@ -6277,7 +6201,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 3.61,
+              "seconds": 4.03,
               "top": [
                 [
                   "upstream_down",
@@ -6334,7 +6258,7 @@
             {
               "test": "ping_gateway",
               "outcome": "fail",
-              "seconds": 2.0,
+              "seconds": 1.41,
               "top": [
                 [
                   "gateway_down",
@@ -6353,7 +6277,7 @@
             {
               "test": "dns_system",
               "outcome": "fail",
-              "seconds": 9.13,
+              "seconds": 9.73,
               "top": [
                 [
                   "gateway_down",
@@ -6416,8 +6340,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 8,
-          "seconds": 21.316337763000774,
-          "wall_seconds": 21.756190246999722,
+          "seconds": 20.717170575000182,
+          "wall_seconds": 21.32345303399984,
           "trace": [
             {
               "test": "link_status",
@@ -6441,7 +6365,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 5.03,
+              "seconds": 5.04,
               "top": [
                 [
                   "upstream_down",
@@ -6498,7 +6422,7 @@
             {
               "test": "ping_gateway",
               "outcome": "fail",
-              "seconds": 1.07,
+              "seconds": 1.05,
               "top": [
                 [
                   "gateway_down",
@@ -6555,7 +6479,7 @@
             {
               "test": "ping_public_ip",
               "outcome": "fail",
-              "seconds": 2.0,
+              "seconds": 1.41,
               "top": [
                 [
                   "gateway_down",
@@ -6581,8 +6505,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 23.005884737000088,
-        "wall_seconds": 23.517520964999676,
+        "seconds": 25.94510499300054,
+        "wall_seconds": 26.694129990999954,
         "trace": [
           {
             "test": "link_status",
@@ -6606,7 +6530,7 @@
           {
             "test": "clock_check",
             "outcome": "inconclusive",
-            "seconds": 3.65,
+            "seconds": 3.99,
             "top": [
               [
                 "upstream_down",
@@ -6663,7 +6587,7 @@
           {
             "test": "ping_gateway",
             "outcome": "fail",
-            "seconds": 2.0,
+            "seconds": 1.41,
             "top": [
               [
                 "gateway_down",
@@ -6682,7 +6606,7 @@
           {
             "test": "dns_system",
             "outcome": "fail",
-            "seconds": 9.13,
+            "seconds": 9.73,
             "top": [
               [
                 "gateway_down",
@@ -6720,7 +6644,7 @@
           {
             "test": "ping_public_ip",
             "outcome": "fail",
-            "seconds": 1.14,
+            "seconds": 1.13,
             "top": [
               [
                 "gateway_down",
@@ -6777,7 +6701,7 @@
           {
             "test": "loss_latency",
             "outcome": "inconclusive",
-            "seconds": 3.07,
+            "seconds": 5.68,
             "top": [
               [
                 "gateway_down",
@@ -6796,7 +6720,7 @@
           {
             "test": "proxy_check",
             "outcome": "none",
-            "seconds": 0.01,
+            "seconds": 0.0,
             "top": [
               [
                 "gateway_down",
@@ -6852,7 +6776,7 @@
         "verdict": "gateway_down",
         "correct": true,
         "tests": 5,
-        "seconds": 2.002638847000526
+        "seconds": 1.4075850090000586
       },
       "note": null
     },
@@ -6868,8 +6792,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 6,
-          "seconds": 3.912347683999542,
-          "wall_seconds": 4.332105609999417,
+          "seconds": 3.9343446970001423,
+          "wall_seconds": 4.519978311999921,
           "trace": [
             {
               "test": "link_status",
@@ -6893,7 +6817,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.03,
+              "seconds": 0.05,
               "top": [
                 [
                   "no_fault",
@@ -6994,8 +6918,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 6,
-          "seconds": 3.915274972001498,
-          "wall_seconds": 4.426963892999993,
+          "seconds": 3.934058083999844,
+          "wall_seconds": 4.660630174000062,
           "trace": [
             {
               "test": "link_status",
@@ -7019,7 +6943,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.04,
+              "seconds": 0.05,
               "top": [
                 [
                   "no_fault",
@@ -7120,8 +7044,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 6,
-          "seconds": 3.917876133999016,
-          "wall_seconds": 4.44617409500006,
+          "seconds": 3.948335747000101,
+          "wall_seconds": 4.693472378000024,
           "trace": [
             {
               "test": "link_status",
@@ -7145,7 +7069,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.04,
+              "seconds": 0.06,
               "top": [
                 [
                   "no_fault",
@@ -7247,8 +7171,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 4.78304305400161,
-        "wall_seconds": 5.3468620690000535,
+        "seconds": 4.796227000000044,
+        "wall_seconds": 5.423382570000058,
         "trace": [
           {
             "test": "link_status",
@@ -7272,7 +7196,7 @@
           {
             "test": "clock_check",
             "outcome": "ok",
-            "seconds": 0.03,
+            "seconds": 0.05,
             "top": [
               [
                 "no_fault",
@@ -7348,7 +7272,7 @@
           {
             "test": "loss_latency",
             "outcome": "good",
-            "seconds": 3.87,
+            "seconds": 3.88,
             "top": [
               [
                 "no_fault",
@@ -7518,7 +7442,7 @@
         "verdict": "no_fault",
         "correct": true,
         "tests": 8,
-        "seconds": 4.745576934999917
+        "seconds": 4.743451799000468
       },
       "note": null
     },
@@ -7534,153 +7458,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 7,
-          "seconds": 0.07173014799809607,
-          "wall_seconds": 0.711447071999828,
-          "trace": [
-            {
-              "test": "link_status",
-              "outcome": "up",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.15
-                ],
-                [
-                  "no_fault",
-                  0.125
-                ],
-                [
-                  "congestion",
-                  0.123
-                ]
-              ]
-            },
-            {
-              "test": "clock_check",
-              "outcome": "inconclusive",
-              "seconds": 0.06,
-              "top": [
-                [
-                  "upstream_down",
-                  0.241
-                ],
-                [
-                  "gateway_down",
-                  0.165
-                ],
-                [
-                  "dhcp_failure",
-                  0.122
-                ]
-              ]
-            },
-            {
-              "test": "ip_config",
-              "outcome": "dhcp_ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.304
-                ],
-                [
-                  "gateway_down",
-                  0.184
-                ],
-                [
-                  "dns_failure",
-                  0.147
-                ]
-              ]
-            },
-            {
-              "test": "dns_direct",
-              "outcome": "ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "dns_misconfigured",
-                  0.272
-                ],
-                [
-                  "proxy_or_vpn",
-                  0.229
-                ],
-                [
-                  "wifi_weak",
-                  0.171
-                ]
-              ]
-            },
-            {
-              "test": "proxy_check",
-              "outcome": "proxy_set",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "proxy_or_vpn",
-                  0.792
-                ],
-                [
-                  "dns_misconfigured",
-                  0.075
-                ],
-                [
-                  "wifi_weak",
-                  0.047
-                ]
-              ]
-            },
-            {
-              "test": "dns_system",
-              "outcome": "ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "proxy_or_vpn",
-                  0.888
-                ],
-                [
-                  "wifi_weak",
-                  0.036
-                ],
-                [
-                  "congestion",
-                  0.035
-                ]
-              ]
-            },
-            {
-              "test": "captive_check",
-              "outcome": "fail",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "proxy_or_vpn",
-                  0.958
-                ],
-                [
-                  "wifi_weak",
-                  0.019
-                ],
-                [
-                  "congestion",
-                  0.01
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "verdict": "proxy_or_vpn",
-          "correct": true,
-          "confidence": 0.9576264275953744,
-          "confident": true,
-          "stop_reason": "confident",
-          "tests": 7,
-          "seconds": 0.052442944000176794,
-          "wall_seconds": 0.7212109829997644,
+          "seconds": 0.04894236099994487,
+          "wall_seconds": 0.6029834810001375,
           "trace": [
             {
               "test": "link_status",
@@ -7824,8 +7603,153 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 7,
-          "seconds": 0.051797433001411264,
-          "wall_seconds": 0.6995766419995562,
+          "seconds": 0.06351240499952837,
+          "wall_seconds": 0.6568700320001426,
+          "trace": [
+            {
+              "test": "link_status",
+              "outcome": "up",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.15
+                ],
+                [
+                  "no_fault",
+                  0.125
+                ],
+                [
+                  "congestion",
+                  0.123
+                ]
+              ]
+            },
+            {
+              "test": "clock_check",
+              "outcome": "inconclusive",
+              "seconds": 0.05,
+              "top": [
+                [
+                  "upstream_down",
+                  0.241
+                ],
+                [
+                  "gateway_down",
+                  0.165
+                ],
+                [
+                  "dhcp_failure",
+                  0.122
+                ]
+              ]
+            },
+            {
+              "test": "ip_config",
+              "outcome": "dhcp_ok",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.304
+                ],
+                [
+                  "gateway_down",
+                  0.184
+                ],
+                [
+                  "dns_failure",
+                  0.147
+                ]
+              ]
+            },
+            {
+              "test": "dns_direct",
+              "outcome": "ok",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "dns_misconfigured",
+                  0.272
+                ],
+                [
+                  "proxy_or_vpn",
+                  0.229
+                ],
+                [
+                  "wifi_weak",
+                  0.171
+                ]
+              ]
+            },
+            {
+              "test": "proxy_check",
+              "outcome": "proxy_set",
+              "seconds": 0.01,
+              "top": [
+                [
+                  "proxy_or_vpn",
+                  0.792
+                ],
+                [
+                  "dns_misconfigured",
+                  0.075
+                ],
+                [
+                  "wifi_weak",
+                  0.047
+                ]
+              ]
+            },
+            {
+              "test": "dns_system",
+              "outcome": "ok",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "proxy_or_vpn",
+                  0.888
+                ],
+                [
+                  "wifi_weak",
+                  0.036
+                ],
+                [
+                  "congestion",
+                  0.035
+                ]
+              ]
+            },
+            {
+              "test": "captive_check",
+              "outcome": "fail",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "proxy_or_vpn",
+                  0.958
+                ],
+                [
+                  "wifi_weak",
+                  0.019
+                ],
+                [
+                  "congestion",
+                  0.01
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "verdict": "proxy_or_vpn",
+          "correct": true,
+          "confidence": 0.9576264275953744,
+          "confident": true,
+          "stop_reason": "confident",
+          "tests": 7,
+          "seconds": 0.04966292800008887,
+          "wall_seconds": 0.649481471999934,
           "trace": [
             {
               "test": "link_status",
@@ -7970,8 +7894,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 4.739881503998731,
-        "wall_seconds": 5.3257808480002495,
+        "seconds": 4.782390141000178,
+        "wall_seconds": 5.606238972000028,
         "trace": [
           {
             "test": "link_status",
@@ -7995,7 +7919,7 @@
           {
             "test": "clock_check",
             "outcome": "inconclusive",
-            "seconds": 0.03,
+            "seconds": 0.07,
             "top": [
               [
                 "upstream_down",
@@ -8241,7 +8165,7 @@
         "verdict": "proxy_or_vpn",
         "correct": true,
         "tests": 7,
-        "seconds": 0.8249525689989241
+        "seconds": 0.8264074129999699
       },
       "note": null
     },
@@ -8257,8 +8181,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 8,
-          "seconds": 3.964188807998653,
-          "wall_seconds": 4.5105113690005965,
+          "seconds": 3.9842466720003813,
+          "wall_seconds": 4.607914128999937,
           "trace": [
             {
               "test": "link_status",
@@ -8282,7 +8206,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.03,
+              "seconds": 0.05,
               "top": [
                 [
                   "no_fault",
@@ -8421,8 +8345,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 8,
-          "seconds": 3.965578550997634,
-          "wall_seconds": 4.435128032999273,
+          "seconds": 3.991570713999863,
+          "wall_seconds": 4.6582941849999315,
           "trace": [
             {
               "test": "link_status",
@@ -8446,7 +8370,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.03,
+              "seconds": 0.06,
               "top": [
                 [
                   "no_fault",
@@ -8585,8 +8509,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 8,
-          "seconds": 3.962576772999455,
-          "wall_seconds": 4.43582865100052,
+          "seconds": 4.003781609000043,
+          "wall_seconds": 4.696503540000094,
           "trace": [
             {
               "test": "link_status",
@@ -8610,7 +8534,7 @@
             {
               "test": "clock_check",
               "outcome": "ok",
-              "seconds": 0.03,
+              "seconds": 0.07,
               "top": [
                 [
                   "no_fault",
@@ -8750,8 +8674,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 14,
-        "seconds": 4.812094154000988,
-        "wall_seconds": 5.4854899909996675,
+        "seconds": 4.824585315999684,
+        "wall_seconds": 5.558620146000067,
         "trace": [
           {
             "test": "link_status",
@@ -8775,7 +8699,7 @@
           {
             "test": "clock_check",
             "outcome": "ok",
-            "seconds": 0.05,
+            "seconds": 0.07,
             "top": [
               [
                 "no_fault",
@@ -9041,7 +8965,7 @@
         "verdict": "site_down",
         "correct": true,
         "tests": 9,
-        "seconds": 4.753364201000295
+        "seconds": 4.7539578909998
       },
       "note": null
     },
@@ -9057,8 +8981,8 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 7,
-          "seconds": 4.452757103000295,
-          "wall_seconds": 4.981829280999591,
+          "seconds": 5.885483906000218,
+          "wall_seconds": 6.632003576999978,
           "trace": [
             {
               "test": "link_status",
@@ -9082,7 +9006,7 @@
             {
               "test": "clock_check",
               "outcome": "inconclusive",
-              "seconds": 0.03,
+              "seconds": 0.06,
               "top": [
                 [
                   "upstream_down",
@@ -9158,7 +9082,7 @@
             {
               "test": "ping_public_ip",
               "outcome": "fail",
-              "seconds": 0.01,
+              "seconds": 1.41,
               "top": [
                 [
                   "upstream_down",
@@ -9202,8 +9126,153 @@
           "confident": true,
           "stop_reason": "confident",
           "tests": 7,
-          "seconds": 6.468001046999234,
-          "wall_seconds": 7.009685019000244,
+          "seconds": 5.890604711999913,
+          "wall_seconds": 6.6503788200000145,
+          "trace": [
+            {
+              "test": "link_status",
+              "outcome": "up",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.15
+                ],
+                [
+                  "no_fault",
+                  0.125
+                ],
+                [
+                  "congestion",
+                  0.123
+                ]
+              ]
+            },
+            {
+              "test": "clock_check",
+              "outcome": "inconclusive",
+              "seconds": 0.06,
+              "top": [
+                [
+                  "upstream_down",
+                  0.241
+                ],
+                [
+                  "gateway_down",
+                  0.165
+                ],
+                [
+                  "dhcp_failure",
+                  0.122
+                ]
+              ]
+            },
+            {
+              "test": "ip_config",
+              "outcome": "dhcp_ok",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.304
+                ],
+                [
+                  "gateway_down",
+                  0.184
+                ],
+                [
+                  "dns_failure",
+                  0.147
+                ]
+              ]
+            },
+            {
+              "test": "dns_direct",
+              "outcome": "fail",
+              "seconds": 4.01,
+              "top": [
+                [
+                  "upstream_down",
+                  0.414
+                ],
+                [
+                  "gateway_down",
+                  0.256
+                ],
+                [
+                  "dns_failure",
+                  0.202
+                ]
+              ]
+            },
+            {
+              "test": "ping_gateway",
+              "outcome": "ok",
+              "seconds": 0.41,
+              "top": [
+                [
+                  "upstream_down",
+                  0.571
+                ],
+                [
+                  "dns_failure",
+                  0.279
+                ],
+                [
+                  "proxy_or_vpn",
+                  0.051
+                ]
+              ]
+            },
+            {
+              "test": "ping_public_ip",
+              "outcome": "fail",
+              "seconds": 1.41,
+              "top": [
+                [
+                  "upstream_down",
+                  0.857
+                ],
+                [
+                  "captive_portal",
+                  0.042
+                ],
+                [
+                  "dns_failure",
+                  0.041
+                ]
+              ]
+            },
+            {
+              "test": "dns_system",
+              "outcome": "fail",
+              "seconds": 0.0,
+              "top": [
+                [
+                  "upstream_down",
+                  0.915
+                ],
+                [
+                  "dns_failure",
+                  0.044
+                ],
+                [
+                  "gateway_down",
+                  0.02
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "verdict": "upstream_down",
+          "correct": true,
+          "confidence": 0.9150688727695058,
+          "confident": true,
+          "stop_reason": "confident",
+          "tests": 7,
+          "seconds": 5.8764069089997975,
+          "wall_seconds": 6.440209626000069,
           "trace": [
             {
               "test": "link_status",
@@ -9303,152 +9372,7 @@
             {
               "test": "ping_public_ip",
               "outcome": "fail",
-              "seconds": 2.01,
-              "top": [
-                [
-                  "upstream_down",
-                  0.857
-                ],
-                [
-                  "captive_portal",
-                  0.042
-                ],
-                [
-                  "dns_failure",
-                  0.041
-                ]
-              ]
-            },
-            {
-              "test": "dns_system",
-              "outcome": "fail",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.915
-                ],
-                [
-                  "dns_failure",
-                  0.044
-                ],
-                [
-                  "gateway_down",
-                  0.02
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "verdict": "upstream_down",
-          "correct": true,
-          "confidence": 0.9150688727695058,
-          "confident": true,
-          "stop_reason": "confident",
-          "tests": 7,
-          "seconds": 6.451410509998823,
-          "wall_seconds": 6.9608091439995405,
-          "trace": [
-            {
-              "test": "link_status",
-              "outcome": "up",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.15
-                ],
-                [
-                  "no_fault",
-                  0.125
-                ],
-                [
-                  "congestion",
-                  0.123
-                ]
-              ]
-            },
-            {
-              "test": "clock_check",
-              "outcome": "inconclusive",
-              "seconds": 0.03,
-              "top": [
-                [
-                  "upstream_down",
-                  0.241
-                ],
-                [
-                  "gateway_down",
-                  0.165
-                ],
-                [
-                  "dhcp_failure",
-                  0.122
-                ]
-              ]
-            },
-            {
-              "test": "ip_config",
-              "outcome": "dhcp_ok",
-              "seconds": 0.0,
-              "top": [
-                [
-                  "upstream_down",
-                  0.304
-                ],
-                [
-                  "gateway_down",
-                  0.184
-                ],
-                [
-                  "dns_failure",
-                  0.147
-                ]
-              ]
-            },
-            {
-              "test": "dns_direct",
-              "outcome": "fail",
-              "seconds": 4.01,
-              "top": [
-                [
-                  "upstream_down",
-                  0.414
-                ],
-                [
-                  "gateway_down",
-                  0.256
-                ],
-                [
-                  "dns_failure",
-                  0.202
-                ]
-              ]
-            },
-            {
-              "test": "ping_gateway",
-              "outcome": "ok",
-              "seconds": 0.41,
-              "top": [
-                [
-                  "upstream_down",
-                  0.571
-                ],
-                [
-                  "dns_failure",
-                  0.279
-                ],
-                [
-                  "proxy_or_vpn",
-                  0.051
-                ]
-              ]
-            },
-            {
-              "test": "ping_public_ip",
-              "outcome": "fail",
-              "seconds": 2.0,
+              "seconds": 1.42,
               "top": [
                 [
                   "upstream_down",
@@ -9493,8 +9417,8 @@
         "confident": false,
         "stop_reason": "no_informative_test",
         "tests": 13,
-        "seconds": 12.4527056120005,
-        "wall_seconds": 12.997898921000342,
+        "seconds": 10.756924467000545,
+        "wall_seconds": 11.467338076999795,
         "trace": [
           {
             "test": "link_status",
@@ -9518,7 +9442,7 @@
           {
             "test": "clock_check",
             "outcome": "inconclusive",
-            "seconds": 0.03,
+            "seconds": 0.05,
             "top": [
               [
                 "upstream_down",
@@ -9594,7 +9518,7 @@
           {
             "test": "ping_public_ip",
             "outcome": "fail",
-            "seconds": 2.0,
+            "seconds": 1.41,
             "top": [
               [
                 "upstream_down",
@@ -9632,7 +9556,7 @@
           {
             "test": "loss_latency",
             "outcome": "inconclusive",
-            "seconds": 6.0,
+            "seconds": 4.88,
             "top": [
               [
                 "upstream_down",
@@ -9764,7 +9688,7 @@
         "verdict": "upstream_down",
         "correct": true,
         "tests": 5,
-        "seconds": 2.413257579999481
+        "seconds": 1.8197063930001605
       },
       "note": null
     }
