@@ -1,6 +1,6 @@
 [project]
 name = "diagnose-net"
-version = "0.1.0"
+version = "0.1.1"
 description = "Find out why the internet isn't working, the way a good technician would: one test at a time, chosen by information gain, with Bayes' theorem keeping score."
 readme = "README.md"
 requires-python = ">=3.12"
