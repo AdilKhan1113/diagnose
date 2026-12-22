@@ -200,11 +200,13 @@ def build_knowledge(
             raise KnowledgeError(f"{where}: too many outcomes for a floor of {floor}")
         rows = [tuple(check_row(f"{where}/{hid}", t.likelihoods[hid], t.outcomes)) for hid in ids]
 
-        def make(rows_: list[tuple[float, ...]], t: DiagnosticTest = t) -> TestModel:
+        def make(
+            rows_: list[tuple[float, ...]], os_: OsFamily | None = None, t: DiagnosticTest = t
+        ) -> TestModel:
             return TestModel(
                 id=t.id,
                 outcomes=tuple(t.outcomes),
-                cost=t.cost,
+                cost=t.os_cost.get(os_, t.cost) if os_ else t.cost,
                 likelihood=tuple(rows_),
                 requires=frozenset(t.requires),
                 opt_in=t.opt_in,
@@ -222,7 +224,7 @@ def build_knowledge(
                 else row
                 for hid, row in zip(ids, rows, strict=True)
             ]
-            os_tests[os_name][t.id] = make(os_rows)
+            os_tests[os_name][t.id] = make(os_rows, os_name)
 
     model = Model(hypotheses=tuple(ids), tests=test_models)
     os_models = {os_name: Model(hypotheses=tuple(ids), tests=os_tests[os_name]) for os_name in OS_FAMILIES}

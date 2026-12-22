@@ -66,6 +66,7 @@ One line per decision: what was decided and why. Newest at the bottom of each se
 - (desktop app) Commands run with `CREATE_NO_WINDOW` on Windows. A windowed app has no console, so every `ping` would otherwise flash one up.
 - (desktop app) The ticket report is fetched as soon as the verdict shows, not on the click. WebKit (Safari and the Mac app) only allows copying during the click itself.
 - (desktop app) The apps aren't signed: Apple and Microsoft certificates cost money every year. Users see a warning the first time, and the release notes say how to continue.
+- (first real MacBook run) Tests can have a different cost on one system (`os_cost`). Reading the Wi-Fi signal took 4.7 s on a MacBook, where `system_profiler` is slow, but the policy assumed 1 s and ran it early. With the measured cost, a replay of that run takes 4.0 s instead of 8.7 s and ends at 93% instead of 95%, still above the 90% threshold. No verdict changed in the 12 demo scenarios. This rests on one Mac, so the value may need adjusting.
 
 ## Likelihood changes
 

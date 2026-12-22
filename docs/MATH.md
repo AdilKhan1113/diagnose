@@ -116,7 +116,7 @@ Some likelihoods depend on the OS. When DHCP fails, Windows and macOS self-assig
 
 ### Fixed costs
 
-Costs are expected durations. Real durations depend on the outcome: a failed ping waits for its timeouts, so failures are slower than successes. A belief-weighted expected cost, `Σ_o P(o) · duration(o)`, would be more accurate. That is future work.
+Costs are expected durations, with a separate value for a system where a test is much slower (`os_cost`). Real durations depend on the outcome: a failed ping waits for its timeouts, so failures are slower than successes. A belief-weighted expected cost, `Σ_o P(o) · duration(o)`, would be more accurate. That is future work.
 
 ## 8. Worked examples (golden tests)
 

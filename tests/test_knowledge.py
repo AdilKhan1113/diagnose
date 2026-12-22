@@ -216,6 +216,15 @@ def test_floor_properties(values, floor):
                 assert out[i] >= out[j] - 1e-12
 
 
+def test_os_specific_cost(kb):
+    def cost(os_family, test="wifi_signal"):
+        return kb.session_model(set(), os_family).tests[test].cost
+
+    assert cost("macos") == 4.5
+    assert cost("linux") == cost("windows") == cost(None) == 1.0
+    assert cost("macos", "ip_config") == cost(None, "ip_config")
+
+
 # ---- OS-specific rows ---------------------------------------------------------------------------------------
 def test_os_specific_rows(kb):
     def row(os_family, test, hyp):

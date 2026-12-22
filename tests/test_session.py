@@ -149,3 +149,26 @@ def test_healthy_connection_with_a_marginal_wifi_signal(kb):
     assert "cause is" not in v.message  # "the most likely cause is No network fault found" helps nobody
     assert v.evidence[-1].test_id == "wifi_signal" and not v.evidence[-1].supports  # why it isn't sure
     assert len(v.evidence) <= 4
+
+
+def test_a_mac_skips_the_slow_wifi_reading_when_faster_tests_settle_it(kb):
+    """From a real MacBook: reading the Wi-Fi signal took 4.7 s, more than half of a healthy 8.7 s run."""
+    measured = {
+        "ip_config": ("dhcp_ok", 0.03),
+        "clock_check": ("ok", 0.04),
+        "captive_check": ("clean", 0.04),
+        "wifi_signal": ("strong", 4.7),
+        "dns_system": ("ok", 0.02),
+        "loss_latency": ("good", 3.9),
+    }
+    results = {t: {"outcome": o, "duration": d} for t, (o, d) in measured.items()}
+
+    def run(os_family):
+        scenario = Scenario(id="t", title="t", truth="no_fault", os=os_family, results=results)
+        return Session(kb, FakeProber(scenario, kb)).run()
+
+    mac = run("macos")
+    assert mac.verdict.confident and mac.verdict.hypothesis == "no_fault"
+    assert "wifi_signal" not in [s.test_id for s in mac.steps]
+    assert mac.elapsed_s < 5
+    assert "wifi_signal" in [s.test_id for s in run("linux").steps]  # quick there, so still worth it

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -52,6 +52,8 @@ class DiagnosticTest(_Strict):
     name: str
     description: str
     cost: float = Field(gt=0)
+    # Where a test takes much longer on one system, e.g. reading the Wi-Fi signal on macOS.
+    os_cost: dict[OsFamily, Annotated[float, Field(gt=0)]] = Field(default_factory=dict)
     outcomes: list[str] = Field(min_length=2)
     requires: list[str] = Field(default_factory=list)
     opt_in: bool = False

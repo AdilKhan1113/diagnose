@@ -51,8 +51,9 @@ class StrategyResult:
 Strategy = Callable[[KnowledgeBase, Case], StrategyResult]
 
 
-def _seconds(kb: KnowledgeBase, tests: tuple[str, ...]) -> float:
-    return sum(kb.test(t).cost for t in tests)
+def _seconds(kb: KnowledgeBase, case: Case, tests: tuple[str, ...]) -> float:
+    model = kb.model_for(case.os)
+    return sum(model.tests[t].cost for t in tests)
 
 
 # ---- 1. Diagnose ------------------------------------------------------------------------------------
@@ -74,7 +75,7 @@ def make_diagnose(config: PolicyConfig | None = None, endpoints: Endpoints | Non
         return StrategyResult(
             ranked=tuple(b.id for b in result.belief),
             tests=tests,
-            seconds=_seconds(kb, tests),
+            seconds=_seconds(kb, case, tests),
             confidence=result.verdict.confidence,
             confident=result.verdict.confident,
         )
@@ -100,7 +101,7 @@ def make_checklist(allow_slow: bool = False) -> Strategy:
         return StrategyResult(
             ranked=tuple(h for h, _ in ranked),
             tests=tests,
-            seconds=_seconds(kb, tests),
+            seconds=_seconds(kb, case, tests),
             confidence=ranked[0][1],
         )
 
@@ -184,4 +185,4 @@ def decision_tree(kb: KnowledgeBase, case: Case) -> StrategyResult:
     applicable = set(kb.applicable_hypotheses(case.facts))
     ranked = [h for h in ranked if h in applicable]
     tests = tuple(reader.used)
-    return StrategyResult(ranked=tuple(ranked), tests=tests, seconds=_seconds(kb, tests))
+    return StrategyResult(ranked=tuple(ranked), tests=tests, seconds=_seconds(kb, case, tests))

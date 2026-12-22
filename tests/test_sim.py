@@ -214,3 +214,13 @@ def test_cases_sample_an_os_mix(kb):
     assert counts["windows"] > counts["macos"] > counts["linux"] > 0
     only_linux = generate_cases(kb, 50, seed=4, os_mix={"linux": 1.0})
     assert {c.os for c in only_linux} == {"linux"}
+
+
+def test_strategy_time_uses_the_cost_on_that_system(kb):
+    cases = generate_cases(kb, 60, seed=3)
+    mac, other = (next(c for c in cases if (c.os == "macos") is want) for want in (True, False))
+    for case in (mac, other):
+        r = make_checklist()(kb, case)
+        assert r.seconds == pytest.approx(sum(kb.model_for(case.os).tests[t].cost for t in r.tests))
+        extra = 3.5 if case.os == "macos" else 0.0
+        assert r.seconds == pytest.approx(sum(kb.test(t).cost for t in r.tests) + extra)

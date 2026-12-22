@@ -2,6 +2,7 @@
 #
 # Every test has:
 #   cost         expected duration in seconds (used by the policy: information gain per second)
+#   os_cost      the cost on one operating system, where it is very different
 #   outcomes     discrete outcomes; every test has `inconclusive` (ICMP blocked, a timeout, a missing tool)
 #   requires     session facts that must hold for the test to run (e.g. target_site: the user named a site)
 #   opt_in       slow or heavy tests that only run when the user allows them (--allow-slow)
@@ -51,6 +52,7 @@ tests:
       disconnected = a Wi-Fi adapter exists but is not joined to a network; not_wifi = no Wi-Fi adapter, or the
       active connection is wired.
     cost: 1.0
+    os_cost: {macos: 4.5}  # system_profiler took 4.7 s on a real MacBook
     outcomes: [strong, weak, very_weak, disconnected, not_wifi, inconclusive]
     likelihoods:
       no_fault:          {strong: 0.62, weak: 0.05, very_weak: 0.01, disconnected: 0.01, not_wifi: 0.26, inconclusive: 0.05}  # population mix: mostly good Wi-Fi, about a quarter wired
