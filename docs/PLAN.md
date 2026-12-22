@@ -11,7 +11,7 @@ This is the working plan written before any code. It covers the milestones, the 
 | M3 | Real probes and CLI | Windows, Linux and macOS probers. Every parser has fixture tests. A live `rich` CLI. Markdown, HTML and JSON reports with redaction. An endpoint allow-list enforced in code. | `diagnose/probes/*`, `diagnose/report/*`, `diagnose/cli.py` |
 | M4 | Fault Lab | `make lab` builds a client, switch, router and "internet" topology, injects each fault, runs the real CLI inside it and writes the lab section of `RESULTS.md`. Likelihood changes are recorded in `DECISIONS.md`. | `lab/*` |
 | M5 | Web UI and demo mode | FastAPI on 127.0.0.1 with server-sent events. React + TypeScript UI with a scenario picker, animated bars, "Why this test?" and a copyable report. vitest tests and one Playwright test. | `diagnose/api.py`, `web/*` |
-| M6 | Polish | Locally learned priors (Dirichlet counts), packaging, README with GIF, MATH, ARCHITECTURE and INTERVIEW-NOTES, CI. | docs, `pyproject.toml`, `.github/` |
+| M6 | Polish | Locally learned priors (Dirichlet counts), packaging, README with GIF, MATH and ARCHITECTURE, CI. | docs, `pyproject.toml`, `.github/` |
 
 The test suite runs at every milestone boundary, followed by a commit. Main is never left red.
 
