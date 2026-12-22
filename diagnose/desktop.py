@@ -31,6 +31,7 @@ from diagnose import __version__
 from diagnose.api import create_app
 
 START_TIMEOUT_S = 15.0
+IDEAL_SIZE = (1040, 860)
 
 
 class LocalServer:
@@ -67,6 +68,15 @@ class LocalServer:
         self._sock.close()
 
 
+def window_size(webview: Any) -> tuple[int, int]:
+    """The ideal size, or less on a small screen (many laptops are only 768 pixels high)."""
+    try:
+        screen = webview.screens[0]
+        return min(IDEAL_SIZE[0], int(screen.width * 0.92)), min(IDEAL_SIZE[1], int(screen.height * 0.86))
+    except Exception:  # the screen size is a nicety: never let it stop the app from opening
+        return IDEAL_SIZE
+
+
 def open_window(url: str, on_start: Callable[[Any], None] | None = None) -> bool:
     """Show `url` in a native window until it is closed. False if this machine can't open one."""
     try:
@@ -74,9 +84,10 @@ def open_window(url: str, on_start: Callable[[Any], None] | None = None) -> bool
     except ImportError:
         return False
     webview.settings["ALLOW_DOWNLOADS"] = True  # "Download HTML report"
+    width, height = window_size(webview)
     try:
         window = webview.create_window(
-            f"Diagnose {__version__}", url, width=1040, height=860, min_size=(480, 560), text_select=True
+            f"Diagnose {__version__}", url, width=width, height=height, min_size=(480, 480), text_select=True
         )
         if on_start:
             webview.start(on_start, (window,))

@@ -92,6 +92,7 @@ The **Fault Lab** (`lab/`) builds client, switch, router and "internet" namespac
 | `diagnose/report/` | Markdown, HTML, JSON, redaction |
 | `diagnose/sim/` | cases, strategies, metrics, RESULTS.md section and chart |
 | `diagnose/api.py`, `web/` | local web API (SSE) and React UI |
+| `diagnose/desktop.py`, `packaging/` | the desktop app: the web UI in a native window, with its own private server; PyInstaller recipe |
 | `diagnose/cli.py`, `cli_view.py` | command line and live terminal view |
 | `diagnose/priors_store.py` | learned priors from confirmed diagnoses (local only) |
 | `knowledge/`, `config/` | the model and the endpoint allow-list |

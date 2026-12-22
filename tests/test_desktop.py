@@ -122,3 +122,15 @@ def test_self_test_runs_a_demo_and_a_live_diagnosis(monkeypatch, tmp_path: Path,
     _fake_webview(monkeypatch, fail=True)
     assert desktop.main(["--self-test", str(out)]) == 1
     assert "no native window" in json.loads(out.read_text(encoding="utf-8"))["error"]
+
+
+def test_window_fits_small_screens():
+    def on(width, height):
+        return desktop.window_size(
+            types.SimpleNamespace(screens=[types.SimpleNamespace(width=width, height=height)])
+        )
+
+    assert on(2560, 1440) == desktop.IDEAL_SIZE
+    assert on(1366, 768) == (1040, 660)  # the most common small laptop screen
+    assert on(1024, 768) == (942, 660)
+    assert desktop.window_size(types.SimpleNamespace()) == desktop.IDEAL_SIZE  # size unknown

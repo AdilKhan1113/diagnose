@@ -68,7 +68,7 @@ The local web UI, with animated probability bars, "Why this test?", a copyable r
 make serve
 ```
 
-It serves on `http://127.0.0.1:8765` only. To install as a standalone command, run `make dist` and then `pipx install dist/diagnose_net-*.whl`.
+It serves on `http://127.0.0.1:8765` only. The same UI also comes as a **desktop app** for Windows and Mac: its own window and icon, no terminal or Python needed. With a checkout, after `make web`, you can open it with `uv run --extra desktop diagnose app`. To install as a standalone command, run `make dist` and then `pipx install dist/diagnose_net-*.whl`.
 
 ## How it works, in five lines
 
@@ -116,7 +116,7 @@ make lint
 make cov
 ```
 
-Coverage on the engine and parsers is gated at 90% in CI (currently about 97%). Other targets: `make simulate`, `make web-test`, `make e2e` and `make lab` (Linux, needs sudo). CI runs the tests on Windows, macOS and Linux, a real `diagnose run` on each, a simulator reproducibility check, the web tests and the Fault Lab. Version tags also build a wheel and a Windows .exe.
+Coverage on the engine and parsers is gated at 90% in CI (currently about 97%). Other targets: `make simulate`, `make web-test`, `make e2e` and `make lab` (Linux, needs sudo). CI runs the tests on Windows, macOS and Linux, a real `diagnose run` on each, a simulator reproducibility check, the web tests and the Fault Lab. The Windows and Mac apps are built on their own systems, then opened and made to test themselves. A version tag publishes them as a release, together with a wheel.
 
 ## License
 

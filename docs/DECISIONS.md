@@ -61,6 +61,11 @@ One line per decision: what was decided and why. Newest at the bottom of each se
 - (CI, bug fix) On Linux, an address counts as DHCP if it's `dynamic` *or* its default route has `protocol dhcp`. A lease that never expires (common on cloud machines) has no `dynamic` flag.
 - (first real laptop run) Linux takes the median of five Wi-Fi readings over 0.8 s. Two runs in a row on a laptop near -70 dBm said "strong", then "weak", because a single instant reading jumps by several dB. Windows and macOS stay at one reading, because their tools are too slow to repeat.
 - (first real laptop run) An unsure verdict also shows the strongest result *against* it, since that's what kept it unsure. A healthy-but-unsure result says the connection looks healthy instead of calling "No network fault found" a cause, and the CLI no longer asks whether a fix worked when there was nothing to fix.
+- (desktop app) The Windows and Mac apps show the existing web UI in a native window with pywebview, using the engine the system already has (Edge WebView2, WebKit). One UI to maintain, and no bundled browser as with Electron. The server listens on a free 127.0.0.1 port and stops with the window; without a usable window, the page opens in the browser.
+- (desktop app) The packaged apps have a `--self-test`: open the window, run the Hotel Wi-Fi demo by clicking, then a real diagnosis. CI runs it on each built app, because an app that builds can still fail to start.
+- (desktop app) Commands run with `CREATE_NO_WINDOW` on Windows. A windowed app has no console, so every `ping` would otherwise flash one up.
+- (desktop app) The ticket report is fetched as soon as the verdict shows, not on the click. WebKit (Safari and the Mac app) only allows copying during the click itself.
+- (desktop app) The apps aren't signed: Apple and Microsoft certificates cost money every year. Users see a warning the first time, and the release notes say how to continue.
 
 ## Likelihood changes
 
