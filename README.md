@@ -37,6 +37,18 @@ What this shows, plainly:
 - Diagnose's confidence is calibrated, at least in the simulator. When it says it is at least 90% sure, it is right **93.6%** of the time. When it isn't sure, it says so, lists its top three causes and tells you what to check by hand.
 - The simulator draws its cases from the same tables the model reasons with, so it flatters the model. The Fault Lab is the honest test. Both caveats are spelled out in RESULTS.md.
 
+## Download
+
+| Your computer | Download |
+|---|---|
+| Windows 10 or 11 | [Diagnose-Windows.exe](https://github.com/AdilKhan1113/diagnose/releases/latest/download/Diagnose-Windows.exe) |
+| Mac with an M1 chip or newer | [Diagnose-Mac-AppleSilicon.dmg](https://github.com/AdilKhan1113/diagnose/releases/latest/download/Diagnose-Mac-AppleSilicon.dmg) |
+| Older Mac with an Intel chip | [Diagnose-Mac-Intel.dmg](https://github.com/AdilKhan1113/diagnose/releases/latest/download/Diagnose-Mac-Intel.dmg) |
+
+Double-click to open: no terminal or Python needed. The apps aren't signed with a paid developer certificate, so your system shows a warning the first time. The [release page](https://github.com/AdilKhan1113/diagnose/releases/latest) says how to continue. GitHub builds these files from this source code, then opens each app and makes it test itself.
+
+On Linux, or if you prefer the terminal, use the quick start below.
+
 ## Quick start
 
 Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
