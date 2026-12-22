@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import contextlib
 import platform
+import statistics
+import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +27,8 @@ from diagnose.probes.parsers.types import (
 from diagnose.probes.system import SystemProber
 
 SYS_NET = Path("/sys/class/net")
+WIFI_SAMPLES = 5
+WIFI_SAMPLE_GAP_S = 0.2
 
 
 def read_sysfs(root: Path = SYS_NET) -> dict[str, dict[str, Any]]:
@@ -90,6 +95,23 @@ class LinuxProber(SystemProber):
         if not wifi:
             return None
         iface = next((a for a in wifi if a.up), wifi[0])
+        first = self._read_wifi_once(iface)
+        if first is None or not first.connected or first.rssi_dbm is None:
+            return first
+        # The level jumps by several dB from one instant to the next. A single reading near a threshold would
+        # say "strong" on one run and "weak" on the next, so take the median of a few.
+        levels = [first.rssi_dbm]
+        for _ in range(WIFI_SAMPLES - 1):
+            time.sleep(WIFI_SAMPLE_GAP_S)
+            again = self._read_wifi_once(iface)
+            if again is not None and again.rssi_dbm is not None:
+                levels.append(again.rssi_dbm)
+        return replace(
+            first, rssi_dbm=statistics.median(levels), rssi_min_dbm=min(levels), rssi_max_dbm=max(levels)
+        )
+
+    @staticmethod
+    def _read_wifi_once(iface: Adapter) -> WifiInfo | None:
         res = run_command(["iw", "dev", iface.name, "link"], timeout=5)
         if res.ok and (info := L.parse_iw_link(res.stdout, iface.name)) is not None:
             return info

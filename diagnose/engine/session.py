@@ -22,6 +22,7 @@ from diagnose.probes.base import INCONCLUSIVE, ProbeContext, Prober, ProbeResult
 from diagnose.probes.netguard import normalise_target
 
 RULED_OUT_BELOW = 0.01
+NO_FAULT = "no_fault"
 
 
 # ---- event and result models ----------------------------------------------------------------------
@@ -321,7 +322,7 @@ class Session:
         return self.result
 
     # ---- the verdict ------------------------------------------------------------------------
-    def _evidence(self, top: str, steps: list[Step]) -> list[EvidenceItem]:
+    def _evidence(self, top: str, steps: list[Step], confident: bool) -> list[EvidenceItem]:
         """Rank observations by how strongly they favour `top` over the alternatives.
 
         For each observation o: ratio = P(o | top) / P(o | not top), where P(o | not top) averages the
@@ -357,6 +358,11 @@ class Session:
                 key=lambda e: -abs(math.log(e.ratio)) if e.ratio > 0 else 0.0,
             )
             supporting += rest[: 2 - len(supporting)]
+        if not confident:
+            # An unsure verdict has to show what is holding it back, not only what speaks for it.
+            against = min((e for e in items if not e.supports), key=lambda e: e.ratio, default=None)
+            if against is not None and against not in supporting:
+                supporting = [*supporting[:3], against]
         return supporting
 
     def _verdict(self, belief: Belief, steps: list[Step], reason: StopReason | None) -> Verdict:
@@ -377,11 +383,17 @@ class Session:
                 StopReason.BUDGET: "the time budget ran out",
                 StopReason.CONFIDENT: "",
             }[reason]
-            alternatives = ", ".join(f"{b.name} ({b.p:.0%})" for b in top3[1:])
-            message = (
-                f"Diagnose couldn't be sure: {why}. The most likely cause is {h.name} at {top_p:.0%}, "
-                f"but {alternatives} are also possible. Check these by hand before acting."
-            )
+            others = [f"{b.name} ({b.p:.0%})" for b in top3[1:]]
+            if top_id == NO_FAULT:
+                message = (
+                    f"Your connection looks healthy right now ({top_p:.0%} sure), but Diagnose can't rule out "
+                    f"{' or '.join(others)}: {why}. If something still feels wrong, check these by hand."
+                )
+            else:
+                message = (
+                    f"Diagnose couldn't be sure: {why}. The most likely cause is {h.name} at {top_p:.0%}, "
+                    f"but {' and '.join(others)} are also possible. Check these by hand before acting."
+                )
             human_checks = [f"{b.name}: {self.kb.hypothesis(b.id).confirm}" for b in top3]
             skipped_slow = [
                 t
@@ -402,7 +414,7 @@ class Session:
             stop_reason=reason,
             message=message,
             top=top3,
-            evidence=self._evidence(top_id, steps),
+            evidence=self._evidence(top_id, steps, confident),
             fixes=h.fixes.for_os(os_family),
             technical=h.technical_for(os_family),
             owner_note=h.owner_note,

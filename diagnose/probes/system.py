@@ -151,10 +151,12 @@ class SystemProber(ABC):
             rssi = wifi.rssi_dbm if wifi.rssi_dbm is not None else C.percent_to_dbm(wifi.signal_percent or 0)
             pct = f"{wifi.signal_percent}%, " if wifi.signal_percent is not None else ""
             name = f"'{wifi.ssid}'" if wifi.ssid else "the network"
+            low, high = wifi.rssi_min_dbm, wifi.rssi_max_dbm
+            spread = f", varying from {low:.0f} to {high:.0f}" if low and high and high - low >= 3 else ""
             return (
                 outcome,
                 raw,
-                f"Connected to {name}, signal {pct}{rssi:.0f} dBm ({outcome.replace('_', ' ')})",
+                f"Connected to {name}, signal {pct}{rssi:.0f} dBm{spread} ({outcome.replace('_', ' ')})",
             )
         summaries = {
             "disconnected": "Wi-Fi adapter present but not connected to a network",

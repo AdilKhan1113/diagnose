@@ -85,7 +85,7 @@ def run(
 ) -> None:
     """Diagnose this machine's internet connection. Observes only: nothing is changed."""
     from diagnose.cli_view import LiveView, verdict_panel
-    from diagnose.engine.session import Session
+    from diagnose.engine.session import NO_FAULT, Session
     from diagnose.probes import get_prober
     from diagnose.probes.base import Prober
     from diagnose.probes.fake import FakeProber, load_scenario
@@ -170,7 +170,7 @@ def run(
         fmt = _format_for(report, report_format)
         report.write_text(render(doc, fmt), encoding="utf-8")  # type: ignore[arg-type]
         (err if json_out else console).print(f"Report written to [bold]{report}[/]")
-    if interactive and result.verdict.confident:
+    if interactive and result.verdict.confident and result.verdict.hypothesis != NO_FAULT:
         answer = typer.prompt(
             "Once you've tried the fix: did it work? (y = remember this cause for next time, Enter to skip)",
             default="",

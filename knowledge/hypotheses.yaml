@@ -450,7 +450,8 @@ hypotheses:
       causes are a saturated link (large downloads, backups or streaming on the same connection), a faulty
       cable or port, or problems in the provider's network.
     confirm: >
-      Run a longer ping (`ping -n 50 1.1.1.1` on Windows) and look at the loss percentage and time variation.
+      Run a longer ping (`ping -c 50 1.1.1.1`, or `ping -n 50 1.1.1.1` on Windows) and look at the loss
+      percentage and time variation.
     fixes:
       windows:
         - "Pause large downloads, cloud backups, game updates and video streams on this and other devices."

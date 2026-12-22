@@ -467,3 +467,17 @@ def test_linux_ping_sends_exactly_the_requested_packets(linux_prober):
     argv = cmds.calls[-1]
     assert argv[argv.index("-c") + 1] == "3"
     assert "-w" not in argv  # a deadline makes iputils send until it has 3 replies: 10 packets on a dead path
+
+
+def test_linux_wifi_level_is_the_median_of_several_readings(linux_prober, net, monkeypatch):
+    """One instant reading near -70 dBm flips between strong and weak from run to run."""
+    monkeypatch.setattr(linux, "WIFI_SAMPLE_GAP_S", 0.0)
+    levels = iter([-68, -73, -72, -69, -74])
+    link = fx("linux/iw_link_connected.txt")
+    prober, _ = linux_prober(
+        {("iw", "dev"): lambda argv: (link.replace("-58 dBm", f"{next(levels)} dBm"), 0)}
+    )
+    res = prober.run("wifi_signal", ctx())
+    assert res.outcome == "weak"  # the first reading alone would have said "strong"
+    assert res.raw["rssi_dbm"] == -72
+    assert "-72 dBm, varying from -74 to -68 (weak)" in res.summary

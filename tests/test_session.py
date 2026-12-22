@@ -136,3 +136,16 @@ def test_fake_prober_seeded_sampling_is_reproducible(kb):
     a = [FakeProber(sc, kb, seed=7).run(t, ctx_session.ctx).outcome for t in kb.test_ids]
     b = [FakeProber(sc, kb, seed=7).run(t, ctx_session.ctx).outcome for t in kb.test_ids]
     assert a == b
+
+
+def test_healthy_connection_with_a_marginal_wifi_signal(kb):
+    """A real run on a laptop at -70 dBm: everything works, but the weak reading keeps it under 90%."""
+    scenario = Scenario(
+        id="t", title="t", truth="no_fault", os="linux", results={"wifi_signal": {"outcome": "weak"}}
+    )
+    v = Session(kb, FakeProber(scenario, kb)).run().verdict
+    assert v.hypothesis == "no_fault" and not v.confident and v.confidence > 0.8
+    assert v.message.startswith("Your connection looks healthy right now")
+    assert "cause is" not in v.message  # "the most likely cause is No network fault found" helps nobody
+    assert v.evidence[-1].test_id == "wifi_signal" and not v.evidence[-1].supports  # why it isn't sure
+    assert len(v.evidence) <= 4

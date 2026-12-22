@@ -59,6 +59,8 @@ One line per decision: what was decided and why. Newest at the bottom of each se
 - (CI, bug fix) Each lab dnsmasq has its own pid file. Two are started together in different network namespaces, but namespaces don't separate the filesystem, so they raced for `/var/run/dnsmasq.pid` and one died in 7 of 60 paired starts (0 of 60 with separate files). A lab wait that times out now prints the service logs, which is how this was found.
 - (CI, bug fix) Linux `ping` runs without `-w`. With a deadline, iputils keeps sending until it has N *replies*, so a dead path got 10 pings instead of 3.
 - (CI, bug fix) On Linux, an address counts as DHCP if it's `dynamic` *or* its default route has `protocol dhcp`. A lease that never expires (common on cloud machines) has no `dynamic` flag.
+- (first real laptop run) Linux takes the median of five Wi-Fi readings over 0.8 s. Two runs in a row on a laptop near -70 dBm said "strong", then "weak", because a single instant reading jumps by several dB. Windows and macOS stay at one reading, because their tools are too slow to repeat.
+- (first real laptop run) An unsure verdict also shows the strongest result *against* it, since that's what kept it unsure. A healthy-but-unsure result says the connection looks healthy instead of calling "No network fault found" a cause, and the CLI no longer asks whether a fix worked when there was nothing to fix.
 
 ## Likelihood changes
 

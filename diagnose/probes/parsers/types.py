@@ -45,6 +45,8 @@ class WifiInfo:
     signal_percent: int | None = None
     channel: str | None = None
     noise_dbm: float | None = None
+    rssi_min_dbm: float | None = None  # lowest and highest of several readings, where the OS allows it
+    rssi_max_dbm: float | None = None
 
 
 @dataclass(frozen=True)

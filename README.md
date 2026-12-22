@@ -94,7 +94,7 @@ The maths, with worked examples checked by the tests to 1e-12, is in [`docs/MATH
 - **Results are treated as independent given the cause.** Related tests (two kinds of ping; several HTTP checks that all need DNS) can double-count shared evidence. MATH.md explains where this bites and how outcomes were defined to limit it.
 - **The likelihoods are expert judgement.** They were checked and adjusted against the Fault Lab, not learned from real helpdesk data.
 - **Wi-Fi faults can't be reproduced in the lab.** Weak signal, Wi-Fi disconnected and disabled adapters are covered by parser fixtures and demo scenarios instead.
-- **Windows and macOS parser fixtures are reconstructed.** This was developed on Linux, so those fixtures follow the documented formats. CI also runs every probe on real Windows Server and macOS machines, but those have no Wi-Fi and an English display language. `diagnose capture-fixtures` records real ones; see [`tests/fixtures/README.md`](tests/fixtures/README.md).
+- **Windows and macOS parser fixtures are reconstructed.** This was developed on Linux, so those fixtures follow the documented formats. CI also runs every probe on real Windows Server and macOS machines, but those have no Wi-Fi and an English display language. The Wi-Fi reading has been tried on one real Ubuntu laptop. `diagnose capture-fixtures` records real ones; see [`tests/fixtures/README.md`](tests/fixtures/README.md).
 - **Some ambiguity is real.** "Wi-Fi joined to nothing, and no cable link" can't say whether the machine normally uses Wi-Fi or a cable. Diagnose says it isn't sure, as a technician would have to ask.
 - **Out of scope:** applying fixes, enterprise networking (802.1X, VLANs) and scanning other devices.
 
