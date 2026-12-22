@@ -200,3 +200,16 @@ def test_macos_static_address_classification():
     # networksetup says Manual, the router 10.1.3.1 sits outside 10.1.2.0/24.
     addr = Address("10.1.2.50", 24, "static")
     assert classify_ip(addr, "10.1.3.1") == "static_ok"  # ip_config leaves the subnet check to subnet_sanity
+
+
+def test_unlimited_dhcp_lease_is_recognised_from_the_route():
+    """Seen on a cloud machine: the lease never expires, so `ip addr` has no "dynamic" flag."""
+    addrs = L.parse_ip_addr_json(lx("ip_addr_container.json"))
+    assert addrs["eth0"][0].origin == "static"
+    dhcp = '[{"dst":"default","gateway":"192.0.2.1","dev":"eth0","protocol":"dhcp"}]'
+    marked = L.mark_dhcp_routes(addrs, dhcp)
+    assert marked["eth0"][0].origin == "dhcp" and marked["lo"][0].origin == "static"
+    assert L.mark_dhcp_routes(addrs, lx("ip_route_default_container.json")) == addrs  # no protocol: unchanged
+    assert L.mark_dhcp_routes(addrs, "not json") == addrs
+    apipa = L.parse_ip_addr_json(lx("ip_addr_apipa.json"))
+    assert L.mark_dhcp_routes(apipa, dhcp.replace("eth0", "enp0s31f6")) == apipa

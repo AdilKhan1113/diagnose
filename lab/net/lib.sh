@@ -138,11 +138,19 @@ client_dhcp() {  # get a lease; returns non-zero if none was offered
 }
 
 _wait_for_port() {  # _wait_for_port <ns> <ip> <port> <tcp|udp>: up to 5 s
-  local ns=$1 ip=$2 port=$3 proto=$4 i
+  # Capture ss first, then compare. `ss | grep -q` under pipefail reports failure even when it matches:
+  # grep quits at the match, and ss dies of SIGPIPE writing the rest.
+  local ns=$1 ip=$2 port=$3 proto=$4 i listening=""
   for i in $(seq 50); do
-    if ip netns exec "$ns" ss -ln"${proto:0:1}" | grep -q "$ip:$port"; then return 0; fi
+    listening=$(ip netns exec "$ns" ss -ln"${proto:0:1}")
+    if [[ $listening == *"$ip:$port"* ]]; then return 0; fi
     sleep 0.1
   done
-  echo "timeout waiting for $ip:$port/$proto in $ns" >&2
+  {
+    echo "timeout waiting for $ip:$port/$proto in $ns; listening sockets there:"
+    echo "$listening"
+    echo "--- last lines of the service logs"
+    tail -n 5 "$LAB_OUT"/logs/*.log
+  } >&2
   return 1
 }

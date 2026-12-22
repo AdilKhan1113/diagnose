@@ -58,6 +58,9 @@ class LinuxProber(SystemProber):
         res = run_command(["ip", "-j", "-4", "addr", "show"], timeout=5)
         if res.ok:
             addresses = L.parse_ip_addr_json(res.stdout)
+            routes = run_command(["ip", "-j", "-4", "route", "show", "default"], timeout=5)
+            if routes.ok:
+                addresses = L.mark_dhcp_routes(addresses, routes.stdout)
         else:  # no iproute2: psutil knows addresses but not how they were assigned
             addresses = {}
             for name, addrs in psutil.net_if_addrs().items():
@@ -119,21 +122,9 @@ class LinuxProber(SystemProber):
         return ProxySettings(source="gnome")
 
     def ping(self, host: str, count: int, timeout_s: float, interval_s: float = 0.2) -> PingStats | None:
-        deadline = int(count * interval_s + timeout_s + 1)
-        argv = [
-            "ping",
-            "-n",
-            "-c",
-            str(count),
-            "-i",
-            f"{interval_s:g}",
-            "-W",
-            f"{timeout_s:g}",
-            "-w",
-            str(deadline),
-            host,
-        ]
-        res = run_command(argv, timeout=deadline + 3)
+        # No -w (deadline): with it, iputils keeps sending until it has `count` replies, not `count` requests.
+        argv = ["ping", "-n", "-c", str(count), "-i", f"{interval_s:g}", "-W", f"{timeout_s:g}", host]
+        res = run_command(argv, timeout=count * interval_s + timeout_s + 4)
         if res.missing:
             return None
         return parse_ping_unix(res.stdout, expected=count)

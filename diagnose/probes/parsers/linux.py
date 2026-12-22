@@ -6,6 +6,7 @@ import ipaddress
 import json
 import re
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from diagnose.probes.parsers.types import (
@@ -88,6 +89,23 @@ def parse_ip_addr_json(text: str) -> dict[str, list[Address]]:
                 origin = "static"
             addrs.append(Address(ip=ip, prefix=int(a.get("prefixlen", 32)), origin=origin))
     return out
+
+
+def mark_dhcp_routes(addresses: Mapping[str, list[Address]], route_json: str) -> dict[str, list[Address]]:
+    """Addresses on an interface whose default route came from DHCP are DHCP addresses.
+
+    `dynamic` is only set on addresses that expire. A lease without an end (common on cloud machines) looks
+    static in `ip addr`, but the DHCP client still labels the route it installed with "protocol": "dhcp".
+    """
+    try:
+        data = json.loads(route_json or "[]")
+    except json.JSONDecodeError:
+        data = []
+    devs = {r.get("dev") for r in data if isinstance(r, dict) and r.get("protocol") == "dhcp"}
+    return {
+        name: [replace(a, origin="dhcp") if name in devs and a.origin == "static" else a for a in addrs]
+        for name, addrs in addresses.items()
+    }
 
 
 def parse_ip_route_json(text: str) -> DefaultRoute | None:

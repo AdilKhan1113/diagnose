@@ -22,6 +22,8 @@ MUST_BE = {
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows pipes default to cp1252, which has no arrows
+    sys.stderr.reconfigure(encoding="utf-8")
     result = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["result"]
     steps = {s["test_id"]: s for s in result["steps"]}
     problems = [f"{t}: probe error: {s['error']}" for t, s in steps.items() if s["error"]]

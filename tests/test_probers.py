@@ -459,3 +459,11 @@ def test_healthy_laptop_on_a_full_tunnel_vpn_is_not_blamed_on_the_lan(monkeypatc
         "ping_gateway": "inconclusive",
     }
     assert p.run("proxy_check", c).outcome == "vpn_active"  # the tunnel itself is still reported
+
+
+def test_linux_ping_sends_exactly_the_requested_packets(linux_prober):
+    prober, cmds = linux_prober()
+    prober.ping("1.1.1.1", 3, 1.0)
+    argv = cmds.calls[-1]
+    assert argv[argv.index("-c") + 1] == "3"
+    assert "-w" not in argv  # a deadline makes iputils send until it has 3 replies: 10 packets on a dead path
