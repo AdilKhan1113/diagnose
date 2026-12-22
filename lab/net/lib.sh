@@ -37,7 +37,10 @@ _start() {  # _start <ns> <name> <command...>: run a service in the background, 
 _stop() {  # _stop <name>
   local f="$LAB_OUT/pids/$1.pid"
   if [ -f "$f" ]; then
-    kill "$(cat "$f")" 2>/dev/null || true
+    local pid i
+    pid=$(cat "$f")
+    kill "$pid" 2>/dev/null || true
+    for i in $(seq 40); do kill -0 "$pid" 2>/dev/null || break; sleep 0.05; done  # let it release its port
     rm -f "$f"
   fi
 }
@@ -102,8 +105,9 @@ topology_up() {
 
   ip -n $NS_C link set eth0 up
 
-  # services
-  _start $NS_N dns-internet dnsmasq --keep-in-foreground --conf-file=/dev/null --no-resolv --no-hosts \
+  # services. Each dnsmasq gets its own pid file: namespaces separate the network, not the filesystem, so two
+  # started together would race for /var/run/dnsmasq.pid and one would exit.
+  _start $NS_N dns-internet dnsmasq --pid-file="$LAB_OUT/dnsmasq-internet.run" --keep-in-foreground --conf-file=/dev/null --no-resolv --no-hosts \
     --user=root --bind-interfaces --listen-address=1.1.1.1 --listen-address=8.8.8.8 --listen-address=$ISP_DNS \
     --address=/check.lab.test/$CHECK_IP --address=/secure.lab.test/$SECURE_IP \
     --address=/shop.lab.test/$SHOP_IP --address=/portal.lab.test/$ROUTER_LAN
@@ -117,7 +121,7 @@ topology_up() {
 }
 
 router_dhcp_start() {  # DHCP + DNS forwarder, like a home router
-  _start $NS_R dnsmasq-router dnsmasq --keep-in-foreground --conf-file=/dev/null --no-resolv --no-hosts \
+  _start $NS_R dnsmasq-router dnsmasq --pid-file="$LAB_OUT/dnsmasq-router.run" --keep-in-foreground --conf-file=/dev/null --no-resolv --no-hosts \
     --user=root --interface=lan0 --bind-interfaces --server=$ISP_DNS \
     --dhcp-range=$LAN_NET.100,$LAN_NET.150,255.255.255.0,1h --dhcp-option=3,$ROUTER_LAN \
     --dhcp-option=6,$ROUTER_LAN --dhcp-leasefile="$LAB_OUT/dnsmasq.leases" --dhcp-authoritative
@@ -129,7 +133,7 @@ router_dhcp_stop() { _stop dnsmasq-router; }
 
 router_dns_only() {  # the router keeps forwarding DNS but its DHCP service is gone
   router_dhcp_stop
-  _start $NS_R dnsmasq-router dnsmasq --keep-in-foreground --conf-file=/dev/null --no-resolv --no-hosts \
+  _start $NS_R dnsmasq-router dnsmasq --pid-file="$LAB_OUT/dnsmasq-router.run" --keep-in-foreground --conf-file=/dev/null --no-resolv --no-hosts \
     --user=root --interface=lan0 --bind-interfaces --server=$ISP_DNS
 }
 

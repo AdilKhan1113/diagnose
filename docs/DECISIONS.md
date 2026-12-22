@@ -56,6 +56,9 @@ One line per decision: what was decided and why. Newest at the bottom of each se
 - (CI, bug fix) The adapter that carries the default route counts as a link even if it looks virtual. On a virtual machine it's the hypervisor's network card, and `link_status` would otherwise say "down".
 - (CI, bug fix) A macOS `utun` interface counts as a VPN only if it has an IPv4 address. macOS always keeps a few of its own, so every Mac would have looked like a VPN user.
 - (CI) The real-run job also runs every probe once on Windows, macOS and Linux and checks the facts any runner must show (`scripts/check_report.py`). The three bugs above came from reading the first real reports; reconstructed fixtures couldn't show them.
+- (CI, bug fix) Each lab dnsmasq has its own pid file. Two are started together in different network namespaces, but namespaces don't separate the filesystem, so they raced for `/var/run/dnsmasq.pid` and one died in 7 of 60 paired starts (0 of 60 with separate files). A lab wait that times out now prints the service logs, which is how this was found.
+- (CI, bug fix) Linux `ping` runs without `-w`. With a deadline, iputils keeps sending until it has N *replies*, so a dead path got 10 pings instead of 3.
+- (CI, bug fix) On Linux, an address counts as DHCP if it's `dynamic` *or* its default route has `protocol dhcp`. A lease that never expires (common on cloud machines) has no `dynamic` flag.
 
 ## Likelihood changes
 
