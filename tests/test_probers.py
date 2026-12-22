@@ -418,3 +418,44 @@ def test_read_sysfs_from_a_directory_tree(tmp_path):
     assert snap["eth0"]["operstate"] == "up" and snap["eth0"]["wireless"] is False
     assert snap["wlan0"]["wireless"] is True and "carrier" not in snap["wlan0"]
     assert linux.read_sysfs(tmp_path / "missing") == {}
+
+
+def test_healthy_laptop_on_a_full_tunnel_vpn_is_not_blamed_on_the_lan(monkeypatch, net):
+    """The default route points at the tunnel; the LAN tests must read the Wi-Fi underneath, not the tunnel."""
+    snap = json.loads(fx("windows/ps_snapshot_wifi_dhcp.json"))
+    snap["adapters"].append(
+        {"Name": "WorkVPN", "InterfaceDescription": "WireGuard Tunnel", "Status": "Up", "ifIndex": 60}
+    )
+    snap["addresses"].append(
+        {
+            "InterfaceIndex": 60,
+            "IPAddress": "10.8.0.2",
+            "PrefixLength": 32,
+            "PrefixOrigin": 1,
+            "AddressState": 4,
+        }
+    )
+    snap["routes"] = [
+        {"InterfaceAlias": "WorkVPN", "InterfaceIndex": 60, "NextHop": "0.0.0.0", "RouteMetric": 0}
+    ]
+    cmds = Commands(
+        {
+            ("powershell",): (json.dumps(snap), 0),
+            ("netsh", "wlan"): (fx("windows/netsh_wlan_connected_en.txt"), 0),
+            ("ping",): windows_ping,
+        }
+    )
+    monkeypatch.setattr(windows, "run_command", cmds)
+    p, c = windows.WindowsProber(), ctx()
+    got = {
+        t: p.run(t, c).outcome
+        for t in ("link_status", "ip_config", "subnet_sanity", "wifi_signal", "ping_gateway")
+    }
+    assert got == {
+        "link_status": "up",
+        "ip_config": "dhcp_ok",
+        "subnet_sanity": "inconclusive",
+        "wifi_signal": "strong",
+        "ping_gateway": "inconclusive",
+    }
+    assert p.run("proxy_check", c).outcome == "vpn_active"  # the tunnel itself is still reported

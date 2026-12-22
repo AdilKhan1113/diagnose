@@ -10,7 +10,7 @@ Recorded command output used by the parser tests. Each OS folder holds normal, e
 | `windows/` | **Reconstructed**, not captured. Diagnose was developed on Linux. These files follow the documented output formats of `ipconfig /all`, `route print`, `ping`, `netsh wlan`, `reg query`, `tracert` and PowerShell `ConvertTo-Json`, including the English, German, French and Japanese wording. |
 | `macos/` | **Reconstructed**, not captured, for the same reason: `ifconfig`, `route get`, `networksetup`, `system_profiler -json` and `scutil`. |
 
-Reconstructed fixtures carry the risk that a real machine prints something slightly different. To replace them with real captures, run this on the machine and copy the files in:
+CI runs every probe on real Windows Server and macOS runners as well (`scripts/check_report.py`), which covers the main path but not Wi-Fi, other display languages or the text fallbacks. Reconstructed fixtures carry the risk that a real machine prints something slightly different. To replace them with real captures, run this on the machine and copy the files in:
 
 ```bash
 diagnose capture-fixtures --out captured/

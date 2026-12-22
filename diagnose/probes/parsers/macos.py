@@ -93,10 +93,13 @@ def parse_ifconfig(text: str, ports: dict[str, str] | None = None) -> list[Adapt
                 origin: Origin = "apipa" if ip.startswith("169.254.") else "unknown"
                 addrs.append(Address(ip=ip, prefix=prefix, origin=origin))
         up = status == "active" if status is not None else ("UP" in flag_set and "RUNNING" in flag_set)
+        kind = _kind(name, ports.get(name))
+        if kind == "vpn" and not addrs:
+            up = False  # macOS always keeps a few utun interfaces for itself; a real VPN has an IPv4 address
         adapters.append(
             Adapter(
                 name=name,
-                kind=_kind(name, ports.get(name)),
+                kind=kind,
                 up=up,
                 enabled="UP" in flag_set,
                 addresses=tuple(addrs),

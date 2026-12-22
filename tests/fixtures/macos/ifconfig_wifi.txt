@@ -23,5 +23,8 @@ awdl0: flags=8843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST> mtu 1500
 	ether 0a:f3:11:00:00:03
 	media: autoselect
 	status: active
+utun0: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1500
+	inet6 fe80::3c1a:55ff:fe00:1%utun0 prefixlen 64 scopeid 0x10
+	nd6 options=201<PERFORMNUD,DAD>
 utun3: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1380
 	inet 10.8.0.6 --> 10.8.0.5 netmask 0xffffffff

@@ -124,10 +124,10 @@ class SystemProber(ABC):
 
     # ---- layer 1/2 ----------------------------------------------------------------------------------------
     def t_link_status(self, ctx: ProbeContext, guard: Guard) -> Outcome:
-        adapters, _ = self.state()
-        outcome = C.classify_link(adapters)
+        adapters, route = self.state()
+        outcome = C.classify_link(adapters, route)
         phys = C.physical(adapters or [])
-        up = [a.name for a in phys if a.up]
+        up = [a.name for a in C.linked_adapters(adapters or [], route)]
         raw = {"physical_up": up, "physical_down": [a.name for a in phys if not a.up]}
         if outcome == "up":
             return outcome, raw, f"Link up on {', '.join(up)}"
@@ -168,11 +168,13 @@ class SystemProber(ABC):
         adapters, route = self.state()
         if adapters is None:
             return "inconclusive", {}, "Could not read adapter addresses"
-        active = C.active_adapter(adapters, route)
+        active, tunnelled = C.lan_adapter(adapters, route)
         addr = C.ipv4_of(active)
         gateway = route.gateway if route else None
-        outcome = C.classify_ip(addr, gateway)
+        outcome = C.classify_ip(addr, gateway, gateway_known=not tunnelled)
         raw: dict[str, Any] = {"interface": active.name if active else None, "gateway": gateway}
+        if tunnelled:
+            raw["vpn_default_route"] = True
         if addr:
             raw.update({"address": addr.ip, "prefix": addr.prefix, "origin": addr.origin})
         if outcome == "none":
@@ -184,12 +186,13 @@ class SystemProber(ABC):
             "static_ok": "Static address",
             "static_suspect": "Static address with a problem",
         }[outcome]
-        gw = f", gateway {gateway}" if gateway else ", no default gateway"
+        no_gw = ", default route through a VPN" if tunnelled else ", no default gateway"
+        gw = f", gateway {gateway}" if gateway else no_gw
         return outcome, raw, f"{desc}: {addr.ip}/{addr.prefix}{gw}"
 
     def t_subnet_sanity(self, ctx: ProbeContext, guard: Guard) -> Outcome:
         adapters, route = self.state()
-        addr = C.ipv4_of(C.active_adapter(adapters or [], route))
+        addr = C.ipv4_of(C.lan_adapter(adapters or [], route)[0])
         gateway = route.gateway if route else None
         outcome = C.classify_subnet(addr, gateway)
         raw = {
@@ -220,8 +223,10 @@ class SystemProber(ABC):
 
     def t_ping_gateway(self, ctx: ProbeContext, guard: Guard) -> Outcome:
         _, route = self.state()
-        if route is None or route.gateway is None:
+        if route is None:
             return "fail", {"gateway": None}, "No default gateway configured"
+        if route.gateway is None:  # a VPN or point-to-point link: there is no router address to ping
+            return "inconclusive", {"gateway": None}, "The default route has no router address (VPN tunnel)"
         gw = guard.check(route.gateway)
         stats = self.ping(gw, 3, 1.0)
         outcome = C.classify_reachable([stats])

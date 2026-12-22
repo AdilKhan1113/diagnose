@@ -70,11 +70,16 @@ jobs:
         run: |
           uv run diagnose report report.json --out report.md
           uv run diagnose report report.json --out report.html
+      - name: Every probe once, and check what it read
+        run: |
+          uv run diagnose run --no-input --redact --run-all --allow-slow --json --report report-all.json
+          uv run python scripts/check_report.py report-all.json
       - uses: actions/upload-artifact@v6
         with:
           name: report-${{ matrix.os }}
           path: |
             report.json
+            report-all.json
             report.md
             report.html
 

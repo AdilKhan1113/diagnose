@@ -52,6 +52,10 @@ One line per decision: what was decided and why. Newest at the bottom of each se
 - (M5) Demo pacing waits 0.6–1.2 s per test, so the bars can be followed, never the real timeout lengths.
 - (M5) The web UI defaults to demo mode. Live mode runs the same read-only probes as the CLI, and its text says so.
 - (CI, bug fix) The CLI always writes UTF-8, even when redirected. Windows gives pipes the legacy code page (cp1252), so `diagnose run > log.txt` crashed on the first arrow and piped `--json` wasn't valid UTF-8. The first Windows CI run exposed it. A test now forces cp1252 on every OS, and a static check requires `encoding=` on every text file read and write.
+- (CI, bug fix) Behind a full-tunnel VPN, the local-network tests read the Wi-Fi or Ethernet adapter underneath, not the tunnel. Before, a healthy laptop on a work VPN was read as "static address with a problem" and "not on Wi-Fi". A default route with no router address makes `ping_gateway` inconclusive, not failed.
+- (CI, bug fix) The adapter that carries the default route counts as a link even if it looks virtual. On a virtual machine it's the hypervisor's network card, and `link_status` would otherwise say "down".
+- (CI, bug fix) A macOS `utun` interface counts as a VPN only if it has an IPv4 address. macOS always keeps a few of its own, so every Mac would have looked like a VPN user.
+- (CI) The real-run job also runs every probe once on Windows, macOS and Linux and checks the facts any runner must show (`scripts/check_report.py`). The three bugs above came from reading the first real reports; reconstructed fixtures couldn't show them.
 
 ## Likelihood changes
 

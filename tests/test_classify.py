@@ -130,3 +130,27 @@ def test_trace():
 
 def test_is_apipa():
     assert C.is_apipa("169.254.0.1") and not C.is_apipa("10.0.0.1") and not C.is_apipa("garbage")
+
+
+# ---- found on real machines in CI: VMs and full-tunnel VPNs -------------------------------------------------
+HYPERV = Adapter("Ethernet 3", "virtual", up=True, addresses=(Address("10.1.0.4", 20, "dhcp"),))
+
+
+def test_virtual_machine_network_card_counts_as_a_link():
+    route = DefaultRoute("10.1.0.1", "Ethernet 3")
+    assert C.classify_link([HYPERV], route) == "up"  # it carries the default route
+    assert C.classify_link([HYPERV], None) == "down"  # an idle virtual switch proves nothing
+    assert C.classify_link([ETH_DOWN, VPN], DefaultRoute(None, "tun0")) == "down"  # nor does a tunnel
+
+
+def test_full_tunnel_vpn_looks_at_the_adapter_underneath():
+    route = DefaultRoute(None, "tun0")
+    lan, tunnelled = C.lan_adapter([VPN, WIFI], route)
+    assert lan == WIFI and tunnelled
+    assert C.classify_ip(C.ipv4_of(lan), None, gateway_known=False) == "dhcp_ok"
+    assert C.classify_wifi([VPN, WIFI], route, WifiInfo("wlan0", True, rssi_dbm=-50)) == "strong"
+    assert C.classify_wifi([VPN, ETH_UP, Adapter("wlan0", "wifi", up=False)], route, None) == "not_wifi"
+    static = Address("192.168.1.5", 24, "static")
+    assert C.classify_ip(static, None, gateway_known=False) == "static_ok"
+    assert C.classify_ip(static, None) == "static_suspect"  # without a VPN, a missing gateway is a fault
+    assert C.lan_adapter([WIFI], DefaultRoute("192.168.1.1", "wlan0")) == (WIFI, False)

@@ -160,6 +160,7 @@ def test_macos_ifconfig_with_ports():
     assert adapters["bridge0"].kind == "virtual"
     assert adapters["awdl0"].kind == "virtual"
     assert adapters["utun3"].kind == "vpn" and adapters["utun3"].up
+    assert adapters["utun0"].kind == "vpn" and not adapters["utun0"].up  # macOS' own tunnel, not a VPN
     assert adapters["lo0"].kind == "loopback"
 
 

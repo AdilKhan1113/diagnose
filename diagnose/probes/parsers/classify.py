@@ -53,6 +53,18 @@ def active_adapter(adapters: Sequence[Adapter], route: DefaultRoute | None) -> A
     return phys[0] if phys else None
 
 
+def lan_adapter(adapters: Sequence[Adapter], route: DefaultRoute | None) -> tuple[Adapter | None, bool]:
+    """The adapter on the local network, and whether a VPN tunnel sits on top of it.
+
+    With a full-tunnel VPN the default route points at the tunnel. The local-network tests still have to look
+    at the Wi-Fi or Ethernet adapter underneath: the tunnel's own address says nothing about the LAN.
+    """
+    active = active_adapter(adapters, route)
+    if active is not None and active.kind == "vpn":
+        return active_adapter([a for a in adapters if a.kind != "vpn"], None), True
+    return active, False
+
+
 def ipv4_of(adapter: Adapter | None) -> Address | None:
     if adapter is None:
         return None
@@ -63,10 +75,17 @@ def ipv4_of(adapter: Adapter | None) -> Address | None:
 
 
 # ---- link_status ----------------------------------------------------------------------------------------
-def classify_link(adapters: Sequence[Adapter] | None) -> str:
+def linked_adapters(adapters: Sequence[Adapter], route: DefaultRoute | None = None) -> list[Adapter]:
+    """Adapters that prove a link: physical ones that are up, plus whichever adapter carries the default
+    route. On a virtual machine that is the hypervisor's network card, which looks "virtual"."""
+    carrier = lan_adapter(adapters, route)[0] if route else None
+    return [a for a in adapters if a.up and (a.kind in PHYSICAL or a is carrier)]
+
+
+def classify_link(adapters: Sequence[Adapter] | None, route: DefaultRoute | None = None) -> str:
     if adapters is None:
         return "inconclusive"
-    return "up" if any(a.up for a in physical(adapters)) else "down"
+    return "up" if linked_adapters(adapters, route) else "down"
 
 
 # ---- ip_config -----------------------------------------------------------------------------------------
@@ -81,12 +100,13 @@ def _invalid_host(addr: Address) -> bool:
     return ip in (net.network_address, net.broadcast_address)
 
 
-def classify_ip(address: Address | None, gateway: str | None) -> str:
+def classify_ip(address: Address | None, gateway: str | None, gateway_known: bool = True) -> str:
+    """`gateway_known=False`: a VPN hides the router's address, so a missing gateway proves nothing."""
     if address is None:
         return "none"
     if is_apipa(address.ip) or address.origin == "apipa":
         return "apipa"
-    suspicious = gateway is None or _invalid_host(address)
+    suspicious = (gateway is None and gateway_known) or _invalid_host(address)
     if address.origin == "dhcp":
         return "dhcp_ok"
     if address.origin == "static":
@@ -117,7 +137,7 @@ def classify_wifi(
     wifi_adapters = [a for a in adapters if a.kind == "wifi"]
     if not wifi_adapters:
         return "not_wifi"
-    active = active_adapter(adapters, route)
+    active, _ = lan_adapter(adapters, route)
     wired_in_use = active is not None and active.kind != "wifi" and active.up
     if wired_in_use:
         return "not_wifi"
