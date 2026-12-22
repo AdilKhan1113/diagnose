@@ -2,8 +2,8 @@
 
 **"My internet isn't working. Why?"**, answered the way a good technician works: one test at a time, each chosen because it best separates the likely causes, with Bayes' theorem keeping score.
 
-[![CI](https://github.com/OWNER/diagnose/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/diagnose/actions/workflows/ci.yml)
-[![Fault Lab](https://github.com/OWNER/diagnose/actions/workflows/lab.yml/badge.svg)](https://github.com/OWNER/diagnose/actions/workflows/lab.yml)
+[![CI](https://github.com/AdilKhan1113/diagnose/actions/workflows/ci.yml/badge.svg)](https://github.com/AdilKhan1113/diagnose/actions/workflows/ci.yml)
+[![Fault Lab](https://github.com/AdilKhan1113/diagnose/actions/workflows/lab.yml/badge.svg)](https://github.com/AdilKhan1113/diagnose/actions/workflows/lab.yml)
 
 ![Demo: Hotel Wi-Fi. Diagnose checks the address, the clock, then the captive-portal check, which comes back redirected; "Network needs a sign-in page" jumps to 90% and the verdict tells the user to open a web page and sign in.](docs/img/demo.gif)
 
@@ -42,7 +42,7 @@ What this shows, plainly:
 Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/OWNER/diagnose && cd diagnose
+git clone https://github.com/AdilKhan1113/diagnose && cd diagnose
 uv sync
 ```
 
